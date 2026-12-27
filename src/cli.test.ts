@@ -67,6 +67,16 @@ describe('CLI commands', () => {
     expect(invoke(['add', 'utils', 'button', '--overwrite'], root).output).not.toContain('Kept');
     expect(invoke(['add', 'login-form'], root).output).not.toContain('Kept');
   });
+  it('adds no components for another version of the core', () => {
+    const { root } = invoke(['init']);
+    const core = (version: string): void =>
+      write(root, 'node_modules/@usevibejs/ui/package.json', JSON.stringify({ version }));
+    core('0.99.0');
+    expect(invoke(['add', 'badge'], root).output).toContain('the application has 0.99.0');
+    expect(existsSync(join(root, 'src/components/ui/Badge.vibe'))).toBe(false);
+    core('0.1.9');
+    expect(invoke(['add', 'badge'], root).code).toBe(0);
+  });
   it.each(
     [
       ['--wat'],

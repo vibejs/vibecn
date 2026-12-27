@@ -1,4 +1,4 @@
-import { applyPlan, planAdd, planInit, version, type InstallPlan } from './install.ts';
+import { applyPlan, checkCore, planAdd, planInit, version, type InstallPlan } from './install.ts';
 import { isComponent, registry } from './registry.ts';
 
 export const help = `vibecn — shadcn/ui components for vibe.js
@@ -77,6 +77,7 @@ export function run(
     } else if (command === 'add') {
       if ((!names.length && !all) || (names.length && all))
         throw new Error('Usage: vibecn add <component...> or vibecn add --all');
+      checkCore(root);
       plan = planAdd(root, all ? registry.map((item) => item.name) : names, overwrite);
     } else throw new Error(`Unknown command "${command}". Run "vibecn --help".`);
     if (!dryRun) applyPlan(plan);

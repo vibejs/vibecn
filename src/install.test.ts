@@ -251,15 +251,6 @@ describe('versions', () => {
     applyPlan(planAdd(root, ['badge']));
     expect(readConfig(root).installed![utils]).toBe(old);
   });
-  it('rejects code for another version of the core', () => {
-    const root = initialized();
-    const core = (version: string): void =>
-      write(root, 'node_modules/@usevibejs/ui/package.json', JSON.stringify({ version }));
-    core('0.1.9');
-    expect(planAdd(root, ['badge']).files).not.toHaveLength(0);
-    core('0.99.0');
-    expect(() => planAdd(root, ['badge'])).toThrow('the application has 0.99.0');
-  });
 });
 
 describe('destination boundaries', () => {

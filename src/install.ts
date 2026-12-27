@@ -200,10 +200,10 @@ export function planInit(cwd: string, overwrite = false): InstallPlan {
 }
 
 /** Stop when the application has a version of the core that the components are not written for. */
-function checkCore(root: string): void {
+export function checkCore(cwd: string): void {
   let core: string;
   try {
-    const file = findPackageJSON('@usevibejs/ui', join(root, 'package.json'));
+    const file = findPackageJSON('@usevibejs/ui', join(realpathSync(cwd), 'package.json'));
     core = JSON.parse(readFileSync(file!, 'utf8')).version;
   } catch {
     // Not installed yet, so there is no version to compare.
@@ -221,7 +221,6 @@ export function planAdd(cwd: string, names: readonly string[], overwrite = false
   const root = realpathSync(cwd);
   const config = readConfig(root);
   const items = resolveItems(names);
-  checkCore(root);
   const entries = items.flatMap((item) =>
     item.files.map((file): Entry => {
       const isComponent = file.startsWith('ui/');
