@@ -74,7 +74,7 @@ const confirmed = ref(0);
     </Drawer>
     <Popover v-model:open="popover">
       <PopoverTrigger id="popover-trigger">Popover</PopoverTrigger>
-      <PopoverContent side="top" align="start">Content</PopoverContent>
+      <PopoverContent side="top" align="start" aria-label="Details">Content</PopoverContent>
     </Popover>
     <Tooltip v-model:open="tooltip">
       <TooltipTrigger id="tooltip-trigger">Tip</TooltipTrigger>

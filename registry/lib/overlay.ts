@@ -1,20 +1,28 @@
 // Shared state and behavior for dialogs, popovers, tooltips and other overlays.
 import {
   inject,
+  nextTick,
+  onMounted,
   onUnmounted,
   provide,
   ref,
+  useAttrs,
   useId,
   watch,
   type InjectionKey,
   type Ref,
   type ShallowRef,
 } from '@usevibejs/ui';
+import { warn } from './warn.ts';
 
 export interface OverlayContext {
   open: Ref<boolean>;
-  /** Base id: `${id}-content`, `${id}-title` and `${id}-description` name the parts. */
+  /** Base id: `${id}-content` is the id of the content. */
   id: string;
+  /** The id of the title that is on the page, if there is one. */
+  title: Ref<string | undefined>;
+  /** The id of the description that is on the page, if there is one. */
+  description: Ref<string | undefined>;
 }
 
 /** Opens and closes with a delay, for hover and focus: `show` and `hide` cancel each other. */
@@ -35,7 +43,13 @@ export function provideOverlay<T extends object = {}>(
   open: Ref<boolean>,
   extra = {} as T,
 ): OverlayContext & T {
-  const context = { ...extra, open, id: useId() };
+  const context = {
+    ...extra,
+    open,
+    id: useId(),
+    title: ref<string>(),
+    description: ref<string>(),
+  };
   provide(key(name), context);
   return context;
 }
@@ -45,6 +59,38 @@ export function injectOverlay<T extends object = {}>(name: string): OverlayConte
   const context = inject(key(name), null);
   if (!context) throw new Error(`This part must be placed inside ${name}.`);
   return context as OverlayContext & T;
+}
+
+/** Names or describes the overlay with the calling part while it is mounted. Returns its id. */
+export function provideOverlayText(name: string, part: 'title' | 'description'): string {
+  const overlay = injectOverlay(name);
+  const id = (useAttrs().id as string | undefined) ?? useId();
+  onMounted(() => (overlay[part].value = id));
+  onUnmounted(() => {
+    // Another title can have taken its place.
+    if (overlay[part].value === id) overlay[part].value = undefined;
+  });
+  return id;
+}
+
+/** Reports a window that opens without a name, which a screen reader needs to announce it. */
+export function useNameCheck(
+  element: Readonly<ShallowRef<HTMLElement | null>>,
+  open: Ref<boolean>,
+): void {
+  watch(
+    [open, element],
+    async ([value, current]) => {
+      // A title that mounts with the window names it a moment later.
+      await nextTick();
+      if (value && current && !current.matches('[aria-labelledby], [aria-label], [title]'))
+        warn(
+          'This window has no name. Add its title part, such as DialogTitle, or an aria-label.',
+          current,
+        );
+    },
+    { immediate: true, flush: 'post' },
+  );
 }
 
 /** Sets `open` after the delays from `delays`, for hover cards and tooltips. */
@@ -107,6 +153,7 @@ export function useModal(
     },
     { immediate: true, flush: 'post' },
   );
+  useNameCheck(dialog, open);
   return {
     onClose: () => {
       open.value = false;

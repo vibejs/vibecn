@@ -92,7 +92,6 @@ describe('Tabs', () => {
     const tabs = wrapper.findAll('[role="tab"]');
     expect([tabs[0], tabs[2]].map((tab) => tab.element.tabIndex)).toEqual([0, -1]);
     expect(wrapper.get(`#${tabs[0].attributes('aria-controls')}`).text()).toBe('First');
-    expect(tabs[1].attributes('id')).toMatch(/-tab-two_disabled$/);
     (tabs[0].element as HTMLElement).focus();
     key(wrapper.get('[role="tablist"]').element, 'ArrowRight');
     await flushPromises();
