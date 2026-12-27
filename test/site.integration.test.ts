@@ -387,6 +387,47 @@ it('validates the login form and submits email and password', async () => {
   expect(await example.getByRole('status').textContent()).toBe('Signed in as ada@example.com');
 });
 
+it('corrects and submits a form with the keyboard', async () => {
+  await page.goto(`${origin}/docs/components/form`);
+  const example = page.locator('[data-example="form-demo"]');
+  const focused = (name: string): Promise<unknown> =>
+    page.waitForFunction(
+      (text) => (document.activeElement as HTMLInputElement).labels?.[0]?.textContent === text,
+      name,
+    );
+  await example.getByRole('button', { name: 'Send' }).focus();
+  await page.keyboard.press('Enter');
+  await focused('Title*');
+  expect(await example.getByRole('textbox', { name: 'Title' }).ariaSnapshot()).toContain('invalid');
+  await page.keyboard.type('Totals are wrong');
+  await page.keyboard.press('Enter');
+  await focused('Area*');
+  await page.keyboard.press('ArrowDown');
+  await page.waitForFunction(() => document.activeElement?.role === 'option');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await focused('Area*');
+  await example.getByRole('alert').waitFor({ state: 'detached' });
+  await page.keyboard.press('Shift+Tab');
+  await focused('Title*');
+  await page.keyboard.press('Enter');
+  await example.getByRole('status').getByText('Sent “Totals are wrong” to reports.').waitFor();
+});
+
+it('moves the focus to the error summary of a form', async () => {
+  await page.goto(`${origin}/docs/components/form`);
+  const example = page.locator('[data-example="form-summary"]');
+  await example.getByLabel('New password').press('Enter');
+  const summary = example.getByRole('alert').filter({ hasText: 'Check these entries:' });
+  await page.waitForFunction(
+    (element) => element === document.activeElement,
+    await summary.elementHandle(),
+  );
+  expect(await summary.getByRole('listitem').allTextContents()).toEqual([
+    'Use at least 12 characters.',
+  ]);
+});
+
 it('rejects a dropzone file and posts an accepted one as FormData', async () => {
   await page.goto(`${origin}/docs/components/dropzone`);
   const example = page.locator('[data-example="dropzone-demo"]');
