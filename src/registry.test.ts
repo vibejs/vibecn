@@ -13,7 +13,7 @@ describe('registry dependencies', () => {
     expect(registry.find((item) => item.name === 'card')?.files).toHaveLength(7);
     expect(registry.find((item) => item.name === 'data-table')).toMatchObject({
       dependencies: ['@usevibejs/table'],
-      registryDependencies: ['utils', 'table', 'button'],
+      registryDependencies: ['utils', 'table', 'button', 'warn'],
     });
     expect(registry.find((item) => item.name === 'login-form')?.dependencies).toEqual([
       '@usevibejs/form',

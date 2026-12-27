@@ -8,4 +8,4 @@ Name windows by the title that they contain:
 - `PopoverTitle` and `PopoverDescription` name and describe their popover, which had no name.
 - Tabs whose names have no Latin letters no longer share one id.
 
-Report mistakes that only showed as missing content, in development: a window that opens without a name, `toast()` without a `<Toaster />`, and a value of `Tabs` or `Select` that no tab or item has.
+Report mistakes that only showed as missing content, in development: a window that opens without a name, `toast()` without a `<Toaster />`, a value of `Tabs` or `Select` that no tab or item has, and a `DataTable` column whose `accessorKey` no row has.

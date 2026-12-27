@@ -630,7 +630,7 @@ export const registry: readonly RegistryItem[] = [
     'Data Table',
     'A sortable, paged table rendered with @usevibejs/table.',
     ['DataTable', 'DataTableContent'],
-    ['table', 'button'],
+    ['table', 'button', 'warn'],
     ['@usevibejs/table'],
   ),
   component(

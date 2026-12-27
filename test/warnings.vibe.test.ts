@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@usevibejs/ui/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast } from '../registry/lib/toast.ts';
+import DataTable from '../site/src/components/ui/DataTable.vibe';
 import Toaster from '../site/src/components/ui/Toaster.vibe';
 import Values from './Values.vibe';
 import Windows from './Windows.vibe';
@@ -87,6 +88,24 @@ describe('values that match nothing', () => {
     mount(Values, { props: { tab: '' } });
     await flushPromises();
     expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('""'));
+  });
+  it('reports a table column whose key no row has, once the rows are there', async () => {
+    const columns = [
+      { accessorKey: 'email', header: 'Email' },
+      { accessorKey: 'owner.name', header: 'Owner' },
+      { header: 'Totals', columns: [{ accessorKey: 'amuont', header: 'Amount' }] },
+      { id: 'actions', header: 'Actions' },
+    ];
+    const wrapper = mount(DataTable, { props: { columns } });
+    await flushPromises();
+    expect(warn).not.toHaveBeenCalled();
+    const row = { email: 'ada@example.com', amount: 1, owner: { name: 'Ada' } };
+    await wrapper.setProps({ data: [row] });
+    await flushPromises();
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('"amuont"'));
+    await wrapper.setProps({ data: [row, { ...row, email: 'blair@example.com' }] });
+    await flushPromises();
+    expect(warn).toHaveBeenCalledOnce();
   });
   it('reports a selected value that no item has, once the items are there', async () => {
     const wrapper = mount(Values, { props: { fruit: 'pear', fruits: [] } });
