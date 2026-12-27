@@ -21,7 +21,7 @@ const context = provideOverlay('Combobox', open, {
   search,
   filtering,
   labels,
-  ...useActiveDescendant((): HTMLElement => document.getElementById(list)!, '[data-slot="combobox-item"]'),
+  ...useActiveDescendant(() => document.getElementById(list), '[data-slot="combobox-item"]'),
   select(value: string) {
     model.value = value;
     open.value = false;

@@ -132,7 +132,7 @@ export function useRovingFocus(
  * do: the input points at it with `aria-activedescendant`. Hidden and disabled options are skipped.
  */
 export function useActiveDescendant(
-  list: () => HTMLElement,
+  list: () => HTMLElement | null,
   selector: string,
 ): {
   active: Ref<string>;
@@ -145,13 +145,14 @@ export function useActiveDescendant(
 } {
   const active = ref('');
   const options = (): HTMLElement[] =>
-    [...list().querySelectorAll<HTMLElement>(selector)].filter(
+    // A reset can run after the list is gone, when a selection removes it.
+    [...(list()?.querySelectorAll<HTMLElement>(selector) ?? [])].filter(
       (option) => !option.hidden && !option.hasAttribute('data-disabled'),
     );
   const activate = (option: HTMLElement | undefined): void => {
     active.value = option?.id ?? '';
     // Initial selection must not pull an embedded command menu into view on page load.
-    if (list().contains(document.activeElement)) option?.scrollIntoView({ block: 'nearest' });
+    if (list()?.contains(document.activeElement)) option?.scrollIntoView({ block: 'nearest' });
   };
   return {
     active,
@@ -182,7 +183,7 @@ export function provideCommand(
   root: Readonly<ShallowRef<HTMLElement | null>>,
   search: Ref<string>,
 ): void {
-  const options = useActiveDescendant(() => root.value!, '[data-slot="command-item"]');
+  const options = useActiveDescendant(() => root.value, '[data-slot="command-item"]');
   // After items filter themselves, the first visible one becomes active.
   onMounted(options.reset);
   watch(search, () => nextTick(options.reset));

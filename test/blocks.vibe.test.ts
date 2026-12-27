@@ -353,6 +353,7 @@ describe('Language switcher', () => {
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
   });
   it('ignores a response that settles after unmount and uses setLocale by default', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     let release: () => void = () => {};
     const wrapper = render(LanguageHost, {
       change: () =>
@@ -371,5 +372,7 @@ describe('Language switcher', () => {
     option(local, 'Türkçe').element.click();
     await flushPromises();
     expect(local.get('output').text()).toBe('tr');
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
   });
 });
