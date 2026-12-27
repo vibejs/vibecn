@@ -69,7 +69,7 @@ describe('chat components', () => {
 
 it('keeps the message of the homepage chat while the answer streams in', async () => {
   vi.useFakeTimers();
-  let now = 0;
+  let now = 1000;
   vi.spyOn(Date, 'now').mockImplementation(() => now++);
   const wrapper = mount(ChatView);
   await wrapper.get('textarea').setValue('A new idea');
