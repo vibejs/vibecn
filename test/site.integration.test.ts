@@ -211,6 +211,28 @@ it('stops the skeleton animation when reduced motion is preferred', async () => 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 });
 
+it('keeps a tooltip open under the pointer and closes it with Escape', async () => {
+  await page.goto(`${origin}/docs/components/tooltip`);
+  const example = page.locator('[data-example="tooltip-demo"]');
+  const [first, second] = [0, 1].map((index) => example.locator('[role="tooltip"]').nth(index));
+  const trigger = example.getByRole('button', { name: 'Hover' });
+  await trigger.hover();
+  await first.waitFor();
+  const box = (await first.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 10 });
+  // Longer than the close delay and the transition.
+  await page.waitForTimeout(400);
+  expect(await first.isVisible()).toBe(true);
+  // The focus is on the page, not on the trigger.
+  await page.keyboard.press('Escape');
+  await first.waitFor({ state: 'hidden' });
+  await trigger.focus();
+  await page.keyboard.press('Tab');
+  await second.waitFor();
+  await page.keyboard.press('Escape');
+  await second.waitFor({ state: 'hidden' });
+});
+
 it('navigates the calendar grid and selects single dates, multiple dates and ranges', async () => {
   await page.goto(`${origin}/docs/components/calendar`);
   const example = page.locator('[data-example="calendar-demo"]');
