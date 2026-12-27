@@ -188,6 +188,18 @@ it('searches pages and components from the keyboard', async () => {
   expect(page.url()).toBe(`${origin}/docs/components/tooltip`);
 });
 
+it('closes the combobox when the keyboard leaves it', async () => {
+  await page.goto(`${origin}/docs/components/combobox`);
+  const example = page.locator('[data-example="combobox-demo"]');
+  const input = example.getByRole('combobox');
+  await input.focus();
+  await page.keyboard.press('ArrowDown');
+  await example.getByRole('listbox').waitFor();
+  await page.keyboard.press('Tab');
+  await example.getByRole('listbox').waitFor({ state: 'hidden' });
+  expect(await input.getAttribute('aria-expanded')).toBe('false');
+});
+
 it('toggles the dark theme and remembers it', async () => {
   await page.goto(`${origin}/docs`);
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();

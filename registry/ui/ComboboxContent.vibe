@@ -34,22 +34,27 @@ const placed = useFloating(
   () => combobox.open.value,
   () => ({ side, align, sideOffset, alignOffset: 0 }),
 );
-// A press outside the input and the list closes it, as light dismiss would.
-const dismiss = (event: PointerEvent): void => {
+// Focus or a press outside the input and the list closes it, as light dismiss would.
+const dismiss = (event: Event): void => {
   const target = event.target as Node;
   if (!content.value!.contains(target) && !anchorOf(combobox.id)!.contains(target)) combobox.open.value = false;
+};
+const stop = (): void => {
+  document.removeEventListener('pointerdown', dismiss);
+  document.removeEventListener('focusin', dismiss);
 };
 watch(
   combobox.open,
   (open) => {
-    document.removeEventListener('pointerdown', dismiss);
+    stop();
     if (!open) return;
     content.value!.style.minWidth = `${(anchorOf(combobox.id) as HTMLElement).offsetWidth}px`;
     document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
   },
   { flush: 'post' },
 );
-onUnmounted(() => document.removeEventListener('pointerdown', dismiss));
+onUnmounted(stop);
 </script>
 
 <template>

@@ -256,6 +256,20 @@ describe('Combobox', () => {
     await wrapper.get('[data-slot="combobox-clear"]').trigger('click');
     expect(state(wrapper).framework).toBe('');
   });
+
+  it('closes when the focus leaves it, not when it moves inside', async () => {
+    await setup();
+    const input = wrapper.get('[data-slot="combobox-input"]').element as HTMLElement;
+    const content = wrapper.get('[data-slot="combobox-content"]').element;
+    input.focus();
+    await key(input, 'ArrowDown');
+    (wrapper.get('[data-slot="combobox-trigger"]').element as HTMLElement).focus();
+    await flushPromises();
+    expect(shown(content)).toBe(true);
+    (wrapper.get('#outside').element as HTMLElement).focus();
+    await flushPromises();
+    expect(shown(content)).toBe(false);
+  });
 });
 
 describe('Command', () => {

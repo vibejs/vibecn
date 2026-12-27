@@ -60,4 +60,4 @@ Typing opens the list and hides the items whose label does not contain the text.
 
 ## Accessibility
 
-Focus stays in the input, a `combobox` with `aria-autocomplete="list"`. <kbd>ArrowDown</kbd> and <kbd>ArrowUp</kbd> open the list and move the active option, which the input reports with `aria-activedescendant`; <kbd>Enter</kbd> selects it and <kbd>Escape</kbd> closes the list.
+Focus stays in the input, a `combobox` with `aria-autocomplete="list"`. <kbd>ArrowDown</kbd> and <kbd>ArrowUp</kbd> open the list and move the active option, which the input reports with `aria-activedescendant`; <kbd>Enter</kbd> selects it and <kbd>Escape</kbd> closes the list. The list also closes when the focus moves to another part of the page.
