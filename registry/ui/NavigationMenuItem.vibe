@@ -9,7 +9,12 @@ defineOptions({ inheritAttrs: false });
 const { class: className, value } = defineProps<{ class?: ClassValue; value?: string }>();
 defineSlots<{ default?: (props: {}) => unknown }>();
 const id = useId();
-provide(Symbol.for('vibecn.navigation-menu-item'), { value: value ?? id, id });
+provide(Symbol.for('vibecn.navigation-menu-item'), {
+  get value() {
+    return value ?? id;
+  },
+  id,
+});
 </script>
 
 <template>
