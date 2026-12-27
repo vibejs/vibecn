@@ -12,6 +12,9 @@
 
 - vibecn init creates vibecn.json, a theme stylesheet and vibecn.LICENSE. Existing files are preserved unless --overwrite is explicit.
 - vibecn add resolves local registry dependencies and copies source files, utility code and license notices. Byte-identical files are skipped.
+- A named component with different content stops vibecn add, and --overwrite replaces it. A dependency with different content is always kept and reported.
+- vibecn add records the vibecn version and the SHA-256 digest of every file that it writes or finds identical under "installed" in vibecn.json. Other keys of that file are preserved.
+- The optional peer dependency on @usevibejs/ui states the core version that the components are written for. vibecn add stops when the application has another one installed.
 - All paths are relative to the application root. Paths outside it and symlinked destinations are rejected before any files are written.
 - --dry-run reports the same plan without writes. Conflicts are checked for the whole plan first. Unexpected I/O failures are reported; installation is not a filesystem transaction.
 - The CLI never edits package.json, executes package managers, or edits existing CSS. It reports required dependencies and the theme import.
