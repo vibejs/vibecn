@@ -211,6 +211,25 @@ it('stops the skeleton animation when reduced motion is preferred', async () => 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 });
 
+it('moves the focus into a select, however it opens, and chooses with the keyboard', async () => {
+  await page.goto(`${origin}/docs/components/select`);
+  const trigger = page.locator('[data-example="select-demo"]').getByRole('combobox');
+  const optionIsFocused = (): Promise<unknown> =>
+    page.waitForFunction(() => document.activeElement?.role === 'option');
+  for (const open of ['Enter', 'Space', 'ArrowDown']) {
+    await trigger.press(open);
+    await optionIsFocused();
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.activeElement?.role === 'combobox');
+  }
+  await trigger.click();
+  await optionIsFocused();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await trigger.getByText('Banana').waitFor();
+  expect(await trigger.getAttribute('aria-expanded')).toBe('false');
+});
+
 it('navigates the calendar grid and selects single dates, multiple dates and ranges', async () => {
   await page.goto(`${origin}/docs/components/calendar`);
   const example = page.locator('[data-example="calendar-demo"]');
