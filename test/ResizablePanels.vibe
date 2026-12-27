@@ -1,0 +1,16 @@
+<script setup lang="ts">
+import ResizableHandle from '../site/src/components/ui/ResizableHandle.vibe';
+import ResizablePanel from '../site/src/components/ui/ResizablePanel.vibe';
+import ResizablePanelGroup from '../site/src/components/ui/ResizablePanelGroup.vibe';
+
+const { sizes, third = true } = defineProps<{ sizes: (number | undefined)[]; third?: boolean }>();
+</script>
+
+<template>
+  <ResizablePanelGroup>
+    <ResizablePanel :default-size="sizes[0]">A</ResizablePanel>
+    <ResizableHandle aria-label="Resize A" />
+    <ResizablePanel :default-size="sizes[1]">B</ResizablePanel>
+    <ResizablePanel v-if="third" :default-size="sizes[2]">C</ResizablePanel>
+  </ResizablePanelGroup>
+</template>
