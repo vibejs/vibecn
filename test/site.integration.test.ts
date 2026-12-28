@@ -360,6 +360,18 @@ it('shows all chart types and uses themed colors', async () => {
   ).not.toBe('rgb(0, 0, 0)');
 });
 
+it('closes the combobox when the keyboard leaves it', async () => {
+  await page.goto(`${origin}/docs/components/combobox`);
+  const example = page.locator('[data-example="combobox-demo"]');
+  const input = example.getByRole('combobox');
+  await input.focus();
+  await page.keyboard.press('ArrowDown');
+  await example.getByRole('listbox').waitFor();
+  await page.keyboard.press('Tab');
+  await example.getByRole('listbox').waitFor({ state: 'hidden' });
+  expect(await input.getAttribute('aria-expanded')).toBe('false');
+});
+
 it('sorts, filters, selects and paginates the data table pattern', async () => {
   await page.goto(`${origin}/docs/components/data-table`);
   const example = page.locator('[data-example="data-table-demo"]');
