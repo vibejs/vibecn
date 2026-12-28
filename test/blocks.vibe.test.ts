@@ -155,6 +155,24 @@ describe('Login form', () => {
     await flushPromises();
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
   });
+  it('shows its messages in the language of the app', async () => {
+    const wrapper = render(LoginForm, {
+      submit: () => Promise.reject(new Error()),
+      emailError: 'Bir e-posta adresi girin.',
+      passwordError: 'Bir parola girin.',
+      submitError: 'Giriş yapılamadı.',
+    });
+    await wrapper.get('button').trigger('click');
+    await flushPromises();
+    expect(wrapper.findAll('[role="alert"]').map((alert) => alert.text())).toEqual([
+      'Bir e-posta adresi girin.',
+      'Bir parola girin.',
+    ]);
+    await fill(wrapper, 'ada@example.com', 'secret');
+    await wrapper.get('button').trigger('click');
+    await flushPromises();
+    expect(wrapper.get('[role="alert"]').text()).toBe('Giriş yapılamadı.');
+  });
 });
 
 describe('Dropzone', () => {

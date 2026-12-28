@@ -19,17 +19,24 @@ const {
   passwordLabel = 'Password',
   submitLabel = 'Sign in',
   pendingLabel = 'Signing in…',
+  emailError = 'Enter an email address.',
+  passwordError = 'Enter a password.',
+  submitError = 'Sign in failed.',
 } = defineProps<{
   class?: ClassValue;
   /**
    * Called with the email and password after field validation.
    * The application uses this to call its auth client. This component does not import one.
    */
-  submit?: (value: { email: string; password: string }) => Promise<void> | void;
+  submit: (value: { email: string; password: string }) => Promise<void> | void;
   emailLabel?: string;
   passwordLabel?: string;
   submitLabel?: string;
   pendingLabel?: string;
+  emailError?: string;
+  passwordError?: string;
+  /** Shown when `submit` throws an error without a message. */
+  submitError?: string;
 }>();
 
 const uid = useId();
@@ -43,23 +50,21 @@ const form = useForm({
   onSubmit: async ({ value }) => {
     formError.value = '';
     try {
-      await submit?.(value);
+      await submit(value);
     } catch (error) {
-      formError.value =
-        error instanceof Error && error.message ? error.message : 'Sign in failed.';
+      formError.value = error instanceof Error && error.message ? error.message : submitError;
     }
   },
 });
 const email = useField(form, 'email', {
   validators: {
-    onBlur: ({ value }) =>
-      value === '' || value.includes('@') ? undefined : 'Enter an email address.',
-    onSubmit: ({ value }) => (value.includes('@') ? undefined : 'Enter an email address.'),
+    onBlur: ({ value }) => (value === '' || value.includes('@') ? undefined : emailError),
+    onSubmit: ({ value }) => (value.includes('@') ? undefined : emailError),
   },
 });
 const password = useField(form, 'password', {
   validators: {
-    onSubmit: ({ value }) => (value.length > 0 ? undefined : 'Enter a password.'),
+    onSubmit: ({ value }) => (value.length > 0 ? undefined : passwordError),
   },
 });
 watch([() => email.value, () => password.value], () => {

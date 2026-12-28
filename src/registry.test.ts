@@ -17,7 +17,6 @@ describe('registry dependencies', () => {
     });
     expect(registry.find((item) => item.name === 'login-form')?.dependencies).toEqual([
       '@usevibejs/form',
-      '@usevibejs/auth',
     ]);
     expect(
       registry.find((item) => item.name === 'language-switcher')?.registryDependencies,
