@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -12,6 +13,7 @@ import {
   type InstallPlan,
 } from './index.ts';
 
+const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const initialized = (): string => {
   const root = project();
   applyPlan(planInit(root));
@@ -67,6 +69,11 @@ describe('configuration', () => {
     { version: 1, paths: { components: 'ui', lib: 1 } },
     { version: 1, paths: { components: 'ui', lib: 'lib' } },
     { version: 1, paths: { components: 'ui', lib: 'lib', styles: 1 } },
+    ...[null, 1, { 'ui/Button.vibe': 1 }].map((installed) => ({
+      version: 1,
+      paths: { components: 'ui', lib: 'lib', styles: 'theme.css' },
+      installed,
+    })),
   ])('rejects invalid configuration %j', (value) => {
     const root = project();
     write(root, 'vibecn.json', JSON.stringify(value));
@@ -86,7 +93,7 @@ describe('source installation', () => {
     const root = initialized();
     config(root, { components: 'app/widgets', lib: 'app/helpers', styles: 'src/vibecn.css' });
     const plan = planAdd(root, ['card', 'button', 'card']);
-    expect(plan.files).toHaveLength(10);
+    expect(plan.files).toHaveLength(11);
     expect(plan.dependencies).toEqual(['clsx', 'tailwind-merge']);
     applyPlan(plan);
     expect(readFileSync(join(root, 'app/widgets/Button.vibe'), 'utf8')).toContain(
@@ -105,7 +112,6 @@ describe('source installation', () => {
       'tailwind-merge',
       '@usevibejs/table',
       '@usevibejs/form',
-      '@usevibejs/auth',
       '@usevibejs/i18n',
     ]);
     applyPlan(plan);
@@ -151,6 +157,32 @@ describe('source installation', () => {
       'data-slot="button"',
     );
   });
+  it('keeps a dependency with different content, also when a named component is overwritten', () => {
+    const root = initialized();
+    const button = join(root, 'src/components/ui/Button.vibe');
+    applyPlan(planAdd(root, ['button']));
+    write(root, 'src/components/ui/Button.vibe', 'user source');
+    write(root, 'src/components/ui/LoginForm.vibe', 'user source');
+    expect(() => planAdd(root, ['login-form'])).toThrow('LoginForm.vibe" already exists');
+    const plan = planAdd(root, ['login-form'], true);
+    const action = (name: string): string | undefined =>
+      plan.files.find((file) => file.path.endsWith(name))?.action;
+    expect(action('/LoginForm.vibe')).toBe('overwrite');
+    expect(action('/Button.vibe')).toBe('keep');
+    applyPlan(plan);
+    expect(readFileSync(button, 'utf8')).toBe('user source');
+    applyPlan(planAdd(root, ['login-form', 'button'], true));
+    expect(readFileSync(button, 'utf8')).toContain('data-slot="button"');
+  });
+  it('replaces a changed license notice only when a component is overwritten', () => {
+    const root = initialized();
+    const notice = join(root, 'vibecn.LICENSE');
+    write(root, 'vibecn.LICENSE', 'user notice');
+    applyPlan(planAdd(root, ['badge']));
+    expect(readFileSync(notice, 'utf8')).toBe('user notice');
+    applyPlan(planAdd(root, ['badge'], true));
+    expect(readFileSync(notice, 'utf8')).toContain('Copyright (c) 2023 shadcn');
+  });
   it('detects new conflicts that appear after planning', () => {
     const root = initialized();
     const plan = planAdd(root, ['button']);
@@ -162,11 +194,61 @@ describe('source installation', () => {
     const root = initialized();
     mkdirSync(join(root, 'src/components/ui/Button.vibe'), { recursive: true });
     expect(() => planAdd(root, ['button'])).toThrow('regular file');
-    const file = { path: 'new.txt', content: '', action: 'create' as const };
-    const plan: InstallPlan = { root, overwrite: false, dependencies: [], files: [file, file] };
+    const file = { path: 'new.txt', content: '', conflict: 'stop', action: 'create' } as const;
+    const plan: InstallPlan = { root, dependencies: [], files: [file, file] };
     expect(() => applyPlan(plan)).toThrow('Multiple registry files');
     plan.files = [file, { ...file, path: 'new.txt/nested.txt' }];
     expect(() => applyPlan(plan)).toThrow('also used as a parent');
+  });
+});
+
+describe('versions', () => {
+  const utils = 'src/lib/utils.ts';
+  const reason = (root: string): string | undefined =>
+    planAdd(root, ['badge']).files.find((file) => file.path === utils)?.reason;
+  const edit = (root: string, change: (value: Config) => void): void => {
+    const value = readConfig(root);
+    change(value);
+    write(root, 'vibecn.json', JSON.stringify(value));
+  };
+
+  it('records the version and the digest of the code that it installs', () => {
+    const root = initialized();
+    edit(root, (value) => Object.assign(value, { $schema: './schema.json' }));
+    applyPlan(planAdd(root, ['badge']));
+    const value = readConfig(root);
+    expect(value).toMatchObject({ $schema: './schema.json', paths: { lib: 'src/lib' } });
+    expect(Object.keys(value.installed!)).toEqual([
+      utils,
+      'src/components/ui/Badge.vibe',
+      'vibecn.LICENSE',
+    ]);
+    const digest = createHash('sha256')
+      .update(readFileSync(join(root, utils)))
+      .digest('hex');
+    expect(value.installed![utils]).toBe(`${manifest.version}+sha256.${digest}`);
+    expect(planAdd(root, ['badge']).files.every((file) => file.action === 'skip')).toBe(true);
+  });
+  it('keeps the record when the application is initialized again', () => {
+    const root = initialized();
+    applyPlan(planAdd(root, ['badge']));
+    expect(planInit(root).files.every((file) => file.action === 'skip')).toBe(true);
+    applyPlan(planInit(root, true));
+    expect(readConfig(root).installed).toHaveProperty([utils]);
+  });
+  it('tells changes in the application from the code of another version', () => {
+    const root = initialized();
+    write(root, utils, 'a file from before the record');
+    expect(reason(root)).toBe('with different content');
+    applyPlan(planAdd(root, ['utils'], true));
+    write(root, utils, 'user source');
+    expect(reason(root)).toBe(`with changes to the code of vibecn ${manifest.version}`);
+    const old = `0.0.1+sha256.${createHash('sha256').update('user source').digest('hex')}`;
+    edit(root, (value) => (value.installed![utils] = old));
+    expect(reason(root)).toBe('with the unchanged code of vibecn 0.0.1');
+    expect(() => planAdd(root, ['utils'])).toThrow('with the unchanged code of vibecn 0.0.1');
+    applyPlan(planAdd(root, ['badge']));
+    expect(readConfig(root).installed![utils]).toBe(old);
   });
 });
 

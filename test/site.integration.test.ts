@@ -234,6 +234,28 @@ it('stops the skeleton animation when reduced motion is preferred', async () => 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 });
 
+it('keeps a tooltip open under the pointer and closes it with Escape', async () => {
+  await page.goto(`${origin}/docs/components/tooltip`);
+  const example = page.locator('[data-example="tooltip-demo"]');
+  const [first, second] = [0, 1].map((index) => example.locator('[role="tooltip"]').nth(index));
+  const trigger = example.getByRole('button', { name: 'Hover' });
+  await trigger.hover();
+  await first.waitFor();
+  const box = (await first.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 10 });
+  // Longer than the close delay and the transition.
+  await page.waitForTimeout(400);
+  expect(await first.isVisible()).toBe(true);
+  // The focus is on the page, not on the trigger.
+  await page.keyboard.press('Escape');
+  await first.waitFor({ state: 'hidden' });
+  await trigger.focus();
+  await page.keyboard.press('Tab');
+  await second.waitFor();
+  await page.keyboard.press('Escape');
+  await second.waitFor({ state: 'hidden' });
+});
+
 it('navigates the calendar grid and selects single dates, multiple dates and ranges', async () => {
   await page.goto(`${origin}/docs/components/calendar`);
   const example = page.locator('[data-example="calendar-demo"]');
@@ -261,6 +283,25 @@ it('navigates the calendar grid and selects single dates, multiple dates and ran
   await restricted.locator('[data-date="2026-10-24"]').focus();
   await page.keyboard.press('Enter');
   expect(await restricted.locator('[aria-selected="true"]').count()).toBe(0);
+});
+
+it('moves the focus into a select, however it opens, and chooses with the keyboard', async () => {
+  await page.goto(`${origin}/docs/components/select`);
+  const trigger = page.locator('[data-example="select-demo"]').getByRole('combobox');
+  const optionIsFocused = (): Promise<unknown> =>
+    page.waitForFunction(() => document.activeElement?.role === 'option');
+  for (const open of ['Enter', 'Space', 'ArrowDown']) {
+    await trigger.press(open);
+    await optionIsFocused();
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.activeElement?.role === 'combobox');
+  }
+  await trigger.click();
+  await optionIsFocused();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await trigger.getByText('Banana').waitFor();
+  expect(await trigger.getAttribute('aria-expanded')).toBe('false');
 });
 
 it('opens date pickers with day focus and restores the trigger on selection and Escape', async () => {
@@ -361,6 +402,18 @@ it('shows all chart types and uses themed colors', async () => {
   ).not.toBe('rgb(0, 0, 0)');
 });
 
+it('closes the combobox when the keyboard leaves it', async () => {
+  await page.goto(`${origin}/docs/components/combobox`);
+  const example = page.locator('[data-example="combobox-demo"]');
+  const input = example.getByRole('combobox');
+  await input.focus();
+  await page.keyboard.press('ArrowDown');
+  await example.getByRole('listbox').waitFor();
+  await page.keyboard.press('Tab');
+  await example.getByRole('listbox').waitFor({ state: 'hidden' });
+  expect(await input.getAttribute('aria-expanded')).toBe('false');
+});
+
 it('sorts, filters, selects and paginates the data table pattern', async () => {
   await page.goto(`${origin}/docs/components/data-table`);
   const example = page.locator('[data-example="data-table-demo"]');
@@ -410,6 +463,47 @@ it('validates the login form and submits email and password', async () => {
   expect(await example.getByRole('status').textContent()).toBe('Signed in as ada@example.com');
 });
 
+it('corrects and submits a form with the keyboard', async () => {
+  await page.goto(`${origin}/docs/components/form`);
+  const example = page.locator('[data-example="form-demo"]');
+  const focused = (name: string): Promise<unknown> =>
+    page.waitForFunction(
+      (text) => (document.activeElement as HTMLInputElement).labels?.[0]?.textContent === text,
+      name,
+    );
+  await example.getByRole('button', { name: 'Send' }).focus();
+  await page.keyboard.press('Enter');
+  await focused('Title*');
+  expect(await example.getByRole('textbox', { name: 'Title' }).ariaSnapshot()).toContain('invalid');
+  await page.keyboard.type('Totals are wrong');
+  await page.keyboard.press('Enter');
+  await focused('Area*');
+  await page.keyboard.press('ArrowDown');
+  await page.waitForFunction(() => document.activeElement?.role === 'option');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await focused('Area*');
+  await example.getByRole('alert').waitFor({ state: 'detached' });
+  await page.keyboard.press('Shift+Tab');
+  await focused('Title*');
+  await page.keyboard.press('Enter');
+  await example.getByRole('status').getByText('Sent “Totals are wrong” to reports.').waitFor();
+});
+
+it('moves the focus to the error summary of a form', async () => {
+  await page.goto(`${origin}/docs/components/form`);
+  const example = page.locator('[data-example="form-summary"]');
+  await example.getByLabel('New password').press('Enter');
+  const summary = example.getByRole('alert').filter({ hasText: 'Check these entries:' });
+  await page.waitForFunction(
+    (element) => element === document.activeElement,
+    await summary.elementHandle(),
+  );
+  expect(await summary.getByRole('listitem').allTextContents()).toEqual([
+    'Use at least 12 characters.',
+  ]);
+});
+
 it('rejects a dropzone file and posts an accepted one as FormData', async () => {
   await page.goto(`${origin}/docs/components/dropzone`);
   const example = page.locator('[data-example="dropzone-demo"]');
@@ -435,6 +529,22 @@ it('rejects a dropzone file and posts an accepted one as FormData', async () => 
   ]);
   await example.getByText('Choose at most 2 files.').waitFor();
   expect(await example.getByText('No FormData', { exact: true }).count()).toBe(1);
+});
+
+it('loads combobox items for the text and selects one with the keyboard', async () => {
+  await page.goto(`${origin}/docs/components/combobox`);
+  const example = page.locator('[data-example="combobox-search"]');
+  const input = example.getByRole('combobox', { name: 'City' });
+  await input.focus();
+  await page.keyboard.type('turkey');
+  await page.waitForFunction(
+    () =>
+      document.querySelectorAll('[data-example="combobox-search"] [role="option"]').length === 2,
+  );
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  expect(await input.inputValue()).toBe('Istanbul');
+  expect(await input.getAttribute('aria-expanded')).toBe('false');
 });
 
 it('switches locale from the language switcher', async () => {

@@ -1,3 +1,4 @@
+import { nextTick } from '@usevibejs/ui';
 import { mount } from '@usevibejs/ui/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { injectOverlay, place, type Placement } from '../registry/lib/overlay.ts';
@@ -167,7 +168,7 @@ describe('popovers, tooltips and hover cards', () => {
     expect(state(wrapper).popover).toBe(false);
     wrapper.unmount();
   });
-  it('opens a tooltip on hover and closes it on a press or Escape', async () => {
+  it('opens a tooltip on hover and closes it on a press', async () => {
     const wrapper = mount(Overlays);
     const trigger = wrapper.get('#tooltip-trigger');
     await trigger.trigger('pointerenter');
@@ -175,16 +176,54 @@ describe('popovers, tooltips and hover cards', () => {
     expect(trigger.attributes('aria-describedby')).toBe(
       wrapper.get('[role="tooltip"]').attributes('id'),
     );
-    await trigger.trigger('keydown', { key: 'Enter' });
-    expect(state(wrapper).tooltip).toBe(true);
-    await trigger.trigger('keydown', { key: 'Escape' });
-    expect(state(wrapper).tooltip).toBe(false);
-    await trigger.trigger('pointerenter');
     await trigger.trigger('pointerdown');
     expect(state(wrapper).tooltip).toBe(false);
     await trigger.trigger('focus');
     await trigger.trigger('blur');
     expect(state(wrapper).tooltip).toBe(false);
+  });
+  it('keeps a tooltip open while the pointer is on its content', async () => {
+    vi.useFakeTimers();
+    const wrapper = mount(Overlays);
+    const trigger = wrapper.get('#tooltip-trigger');
+    const content = wrapper.get('[role="tooltip"]');
+    await trigger.trigger('pointerenter');
+    await trigger.trigger('pointerleave');
+    vi.advanceTimersByTime(50);
+    await nextTick();
+    expect(state(wrapper).tooltip).toBe(true);
+    await content.trigger('pointerenter');
+    vi.advanceTimersByTime(1000);
+    await nextTick();
+    expect(state(wrapper).tooltip).toBe(true);
+    await content.trigger('pointerleave');
+    vi.advanceTimersByTime(1000);
+    await nextTick();
+    expect(state(wrapper).tooltip).toBe(false);
+  });
+  it.each([
+    ['tooltip', '#tooltip-trigger'],
+    ['hoverCard', '#hover-trigger'],
+  ])('closes the %s on Escape without focus', async (name, trigger) => {
+    vi.useFakeTimers();
+    const wrapper = mount(Overlays);
+    const press = async (key: string): Promise<void> => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key }));
+      await nextTick();
+    };
+    await wrapper.get(trigger).trigger('pointerenter');
+    vi.advanceTimersByTime(100);
+    await press('Enter');
+    expect(state(wrapper)[name]).toBe(true);
+    await press('Escape');
+    expect(state(wrapper)[name]).toBe(false);
+    wrapper.unmount();
+  });
+  it('calls the listeners of the app on a tooltip trigger', async () => {
+    const wrapper = mount(Overlays);
+    const events = ['pointerenter', 'pointerleave', 'focus', 'blur', 'pointerdown', 'keydown'];
+    for (const event of events) await wrapper.get('#tooltip-trigger').trigger(event);
+    expect(state(wrapper).tooltipEvents).toEqual(events);
   });
   it('opens a hover card after its delay and keeps it open over the card', async () => {
     vi.useFakeTimers();

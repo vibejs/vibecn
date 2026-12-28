@@ -29,6 +29,8 @@ export interface OverlayContext {
 export interface DelayedOpen {
   show: () => void;
   hide: () => void;
+  /** Opens or closes at once. */
+  set: (value: boolean) => void;
 }
 
 const keys = new Map<string, InjectionKey<OverlayContext>>();
@@ -93,7 +95,10 @@ export function useNameCheck(
   );
 }
 
-/** Sets `open` after the delays from `delays`, for hover cards and tooltips. */
+/**
+ * Sets `open` after the delays from `delays`, for hover cards and tooltips. Escape closes them
+ * wherever the focus is, because hover opens them without focus.
+ */
 export function useDelayedOpen(
   open: Ref<boolean>,
   delays: () => { open: number; close: number },
@@ -105,8 +110,19 @@ export function useDelayedOpen(
     if (delay > 0) timer = setTimeout(() => (open.value = value), delay);
     else open.value = value;
   };
-  onUnmounted(() => clearTimeout(timer));
-  return { show: () => schedule(true, delays().open), hide: () => schedule(false, delays().close) };
+  const onKeydown = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape') schedule(false, 0);
+  };
+  onMounted(() => document.addEventListener('keydown', onKeydown));
+  onUnmounted(() => {
+    clearTimeout(timer);
+    document.removeEventListener('keydown', onKeydown);
+  });
+  return {
+    show: () => schedule(true, delays().open),
+    hide: () => schedule(false, delays().close),
+    set: (value) => schedule(value, 0),
+  };
 }
 
 /**
@@ -254,6 +270,8 @@ export function useFloating(
   placement: () => Placement,
 ): Ref<Side> {
   const side = ref<Side>(placement().side);
+  // A server has no layout to follow, and no window.
+  if (typeof window === 'undefined') return side;
   const update = (): void => {
     const target = anchor();
     const element = floating.value;

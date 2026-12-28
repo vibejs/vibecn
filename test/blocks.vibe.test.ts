@@ -97,6 +97,38 @@ describe('Data Table', () => {
   });
 });
 
+describe('labels', () => {
+  it('translates the data table', async () => {
+    const wrapper = render(DataTable, {
+      data: rows,
+      columns: [{ accessorKey: 'email', header: () => 'E-posta' }],
+      labels: {
+        sort: (column: string) => `${column} sütununu sırala`,
+        noResults: 'Sonuç yok.',
+        pagination: 'Sayfalar',
+        page: (page: number, pages: number) => `Sayfa ${page}/${pages}`,
+        previousPage: 'Önceki sayfa',
+        next: 'İleri',
+      },
+    });
+    expect(wrapper.get('th button').attributes('aria-label')).toBe('email sütununu sırala');
+    expect(wrapper.get('nav').attributes('aria-label')).toBe('Sayfalar');
+    expect(wrapper.get('nav [role="status"]').text()).toBe('Sayfa 1/1');
+    expect(
+      wrapper
+        .findAll('nav button')
+        .map((button) => [button.attributes('aria-label'), button.text()]),
+    ).toEqual([
+      ['Önceki sayfa', 'Previous'],
+      ['Next page', 'İleri'],
+    ]);
+    await wrapper.setProps({ data: [] });
+    await flushPromises();
+    expect(wrapper.get('tbody').text()).toBe('Sonuç yok.');
+    expect(wrapper.get('nav [role="status"]').text()).toBe('Sayfa 0/0');
+  });
+});
+
 describe('Login form', () => {
   async function fill(wrapper: ReturnType<typeof mount>, email: string, password: string) {
     await wrapper.get('input[type="email"]').setValue(email);
@@ -154,6 +186,24 @@ describe('Login form', () => {
     await wrapper.get('input[type="password"]').setValue('next');
     await flushPromises();
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+  });
+  it('shows its messages in the language of the app', async () => {
+    const wrapper = render(LoginForm, {
+      submit: () => Promise.reject(new Error()),
+      emailError: 'Bir e-posta adresi girin.',
+      passwordError: 'Bir parola girin.',
+      submitError: 'Giriş yapılamadı.',
+    });
+    await wrapper.get('button').trigger('click');
+    await flushPromises();
+    expect(wrapper.findAll('[role="alert"]').map((alert) => alert.text())).toEqual([
+      'Bir e-posta adresi girin.',
+      'Bir parola girin.',
+    ]);
+    await fill(wrapper, 'ada@example.com', 'secret');
+    await wrapper.get('button').trigger('click');
+    await flushPromises();
+    expect(wrapper.get('[role="alert"]').text()).toBe('Giriş yapılamadı.');
   });
 });
 
@@ -217,6 +267,39 @@ describe('Dropzone', () => {
     expect((input.element as HTMLInputElement).value).toBe('');
     await choose(wrapper, [file('equal.txt', 'text/plain', 'four')]);
     expect(upload).toHaveBeenCalledTimes(2);
+  });
+  it('shows its limits, reasons and status in the language of the app', async () => {
+    let release: (error: unknown) => void = () => {};
+    const wrapper = render(Dropzone, {
+      maxFiles: 1,
+      maxBytes: 4,
+      types: ['.txt'],
+      upload: () => new Promise<void>((_, reject) => (release = reject)),
+      labels: {
+        maxFiles: (count: number) => `En fazla ${count} dosya.`,
+        maxBytes: (bytes: number) => `Dosya başına ${bytes} bayt.`,
+        types: (types: string) => `Türler: ${types}.`,
+        tooMany: (count: number) => `En fazla ${count} dosya seçin.`,
+        tooLarge: (name: string, bytes: number) => `${name}, ${bytes} bayttan büyük.`,
+        wrongType: (name: string) => `${name} uygun değil.`,
+        uploading: 'Yükleniyor…',
+        failed: 'Yüklenemedi.',
+      },
+    });
+    const reason = (): string => wrapper.get('[role="alert"]').text();
+    expect(wrapper.text()).toContain('En fazla 1 dosya. Dosya başına 4 bayt. Türler: .txt.');
+    const text = (contents: string): File => file('a.txt', 'text/plain', contents);
+    await choose(wrapper, [text('a'), text('b')]);
+    expect(reason()).toBe('En fazla 1 dosya seçin.');
+    await choose(wrapper, [text('large')]);
+    expect(reason()).toBe('a.txt, 4 bayttan büyük.');
+    await choose(wrapper, [file('a.png', 'image/png', 'a')]);
+    expect(reason()).toBe('a.png uygun değil.');
+    await choose(wrapper, [text('a')]);
+    expect(wrapper.get('[role="status"]').text()).toBe('Yükleniyor…');
+    release(undefined);
+    await flushPromises();
+    expect(reason()).toBe('Yüklenemedi.');
   });
   it('builds FormData without upload, accepts a drop, and ignores a disabled control', async () => {
     const wrapper = render(Dropzone, { maxFiles: 1, types: ['.txt'] });
@@ -353,6 +436,7 @@ describe('Language switcher', () => {
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
   });
   it('ignores a response that settles after unmount and uses setLocale by default', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     let release: () => void = () => {};
     const wrapper = render(LanguageHost, {
       change: () =>
@@ -371,5 +455,7 @@ describe('Language switcher', () => {
     option(local, 'Türkçe').element.click();
     await flushPromises();
     expect(local.get('output').text()).toBe('tr');
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
   });
 });

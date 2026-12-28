@@ -1,0 +1,30 @@
+<!-- Adapted from shadcn/ui under MIT. See vibecn.LICENSE. -->
+<script setup lang="ts">
+import { computed, useTemplateRef } from '@usevibejs/ui';
+import type { ClassValue } from '@usevibejs/ui';
+import { cn } from '__VIBECN_UTILS__';
+
+defineOptions({ inheritAttrs: false });
+
+const { class: className, messages = [] } = defineProps<{
+  class?: ClassValue;
+  /** Messages of the form and its fields; duplicate messages are shown once. */
+  messages?: readonly string[];
+}>();
+defineSlots<{
+  /** Replaces the English heading. */
+  default?: (props: {}) => unknown;
+}>();
+const unique = computed(() => [...new Set(messages)]);
+const root = useTemplateRef<HTMLElement>('root');
+defineExpose({ focus: () => root.value?.focus() });
+</script>
+
+<template>
+  <div v-if="unique.length" ref="root" data-slot="form-error-summary" role="alert" tabindex="-1" v-bind="$attrs" :class="cn('rounded-lg border border-destructive/50 px-4 py-3 text-sm text-destructive outline-none focus-visible:ring-[3px] focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40', className)">
+    <p class="font-medium"><slot>Check these entries:</slot></p>
+    <ul class="mt-1 ml-4 list-disc">
+      <li v-for="message in unique" :key="message">{{ message }}</li>
+    </ul>
+  </div>
+</template>

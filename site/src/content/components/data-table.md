@@ -52,7 +52,10 @@ This example is application code. It is not part of the `data-table` registry it
 | `columns`  | `readonly object[]` | `[]`    |
 | `caption`  | `string`            | `Data`  |
 | `pageSize` | `number`            | `10`    |
+| `labels`   | `object`            | English |
 | `class`    | `ClassValue`        |         |
+
+`labels` replaces the English texts, one by one: `sort(column)`, `noResults`, `pagination`, `page(page, pages)`, `previous`, `previousPage`, `next` and `nextPage`.
 
 A template ref exposes `table`, the `@usevibejs/table` instance. `DataTableContent` renders one header or cell and is installed with this block.
 

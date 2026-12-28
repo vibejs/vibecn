@@ -40,4 +40,4 @@ The card stays open while the pointer is over the trigger or the card.
 
 ## Accessibility
 
-A hover card is for previews only: the link itself must lead to the same content. Keyboard users open it by focusing the link.
+A hover card is for previews only: the link itself must lead to the same content. Keyboard users open it by focusing the link, and <kbd>Escape</kbd> closes it.

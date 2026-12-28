@@ -5,6 +5,7 @@ import { mirror } from '../registry/lib/overlay.ts';
 import { toast, toasts } from '../registry/lib/toast.ts';
 import Toaster from '../site/src/components/ui/Toaster.vibe';
 import Composites from './Composites.vibe';
+import ResizablePanels from './ResizablePanels.vibe';
 
 const state = (wrapper: ReturnType<typeof mount>): Record<string, unknown> =>
   JSON.parse(wrapper.get('output').text());
@@ -13,6 +14,11 @@ const key = (element: Element, name: string): void => {
     new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }),
   );
 };
+/** The rounded `flex-grow` of each resizable panel. */
+const shares = (wrapper: ReturnType<typeof mount>): number[] =>
+  wrapper
+    .findAll('[data-slot="resizable-panel"]')
+    .map((panel) => Math.round(Number.parseFloat((panel.element as HTMLElement).style.flexGrow)));
 
 afterEach(() => {
   vi.useRealTimers();
@@ -211,6 +217,36 @@ describe('Resizable and ScrollArea', () => {
     expect(wrapper.get('.scroll [data-slot="scroll-area-viewport"]').classes()).toContain(
       'overflow-x-hidden',
     );
+  });
+  it.each([
+    [
+      [undefined, undefined, undefined],
+      [33, 33, 33],
+    ],
+    [
+      [50, undefined, undefined],
+      [50, 25, 25],
+    ],
+    [
+      [undefined, 30, undefined],
+      [35, 30, 35],
+    ],
+  ])(
+    'divides the space that %j leaves among the panels without a size',
+    async (sizes, expected) => {
+      const wrapper = mount(ResizablePanels, { props: { sizes } });
+      await flushPromises();
+      expect(shares(wrapper)).toEqual(expected);
+    },
+  );
+  it('makes room for a panel that appears later and keeps a panel that has a size', async () => {
+    const wrapper = mount(ResizablePanels, { props: { sizes: [40], third: false } });
+    expect(shares(wrapper)).toEqual([40, 60]);
+    key(wrapper.get('[role="separator"]').element, 'ArrowRight');
+    await flushPromises();
+    expect(shares(wrapper)).toEqual([45, 55]);
+    await wrapper.setProps({ third: true });
+    expect(shares(wrapper)).toEqual([45, 28, 28]);
   });
 });
 

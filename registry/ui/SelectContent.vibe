@@ -39,7 +39,11 @@ watch(
     if (!open) return;
     content.value!.style.minWidth = `${trigger().offsetWidth}px`;
     const list = options();
-    (list.find((option) => option.getAttribute('aria-selected') === 'true') ?? list[0] ?? content.value)!.focus();
+    const target = list.find((option) => option.getAttribute('aria-selected') === 'true') ?? list[0] ?? content.value!;
+    target.focus();
+    // A popovertarget click opens the state before the browser shows the list, and a hidden
+    // option takes no focus.
+    if (document.activeElement !== target) requestAnimationFrame(() => target.focus());
   },
   { flush: 'post' },
 );

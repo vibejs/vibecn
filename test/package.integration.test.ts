@@ -38,8 +38,11 @@ it('installs from a packed artifact outside the checkout with full license notic
     'ffd225775bbb7955a673f08bb9be4a63600d9dfb',
   );
   expect(existsSync(join(pkg, 'node_modules'))).toBe(false);
+  expect(existsSync(join(pkg, 'CHANGELOG.md'))).toBe(true);
+  expect(manifest.vibejs).toEqual({ sfc: true });
   writeFileSync(join(root, 'src/components/ui/Button.vibe'), 'user customization');
   expect(() => execute(['add', 'button'])).toThrow('Command failed');
+  expect(execute(['add', 'dialog', '--overwrite'])).toContain('vibecn add button --overwrite');
   expect(readFileSync(join(root, 'src/components/ui/Button.vibe'), 'utf8')).toBe(
     'user customization',
   );

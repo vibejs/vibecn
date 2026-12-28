@@ -1,6 +1,6 @@
 <!-- Adapted from shadcn/ui under MIT. See vibecn.LICENSE. -->
 <script setup lang="ts">
-import { watch } from '@usevibejs/ui';
+import { computed, watch } from '@usevibejs/ui';
 import type { ClassValue } from '@usevibejs/ui';
 import {
   createPaginatedRowModel,
@@ -32,6 +32,7 @@ const {
   columns = [],
   caption = 'Data',
   pageSize = 10,
+  labels = {},
 } = defineProps<{
   class?: ClassValue;
   /** Rows sorted and paged by @usevibejs/table. This shell does not reimplement TanStack Table. */
@@ -41,7 +42,21 @@ const {
   caption?: string;
   /** Initial client page size. Sorting returns to the first page. */
   pageSize?: number;
+  /** Texts that replace the English ones. */
+  labels?: Partial<typeof english>;
 }>();
+
+const english = {
+  sort: (column: string): string => `Sort ${column}`,
+  noResults: 'No results.',
+  pagination: 'Pagination',
+  page: (page: number, pages: number): string => `Page ${page} of ${pages}`,
+  previous: 'Previous',
+  previousPage: 'Previous page',
+  next: 'Next',
+  nextPage: 'Next page',
+};
+const text = computed(() => ({ ...english, ...labels }));
 
 const features = tableFeatures({
   rowSortingFeature,
@@ -137,14 +152,14 @@ function sortMark(sorted: SortState): string {
   if (sorted === 'desc') return '↓';
   return '↕';
 }
-function headerLabel(header: unknown): string {
-  return typeof header === 'string' && header ? header : 'column';
+function sortLabel({ id, column }: HeaderLike): string {
+  const { header } = column.columnDef;
+  return text.value.sort(typeof header === 'string' && header ? header : id);
 }
 function pageLabel(): string {
   const pages = table.getPageCount();
   const index = table.atoms.pagination.get().pageIndex;
-  if (pages < 1) return 'Page 0 of 0';
-  return `Page ${index + 1} of ${pages}`;
+  return text.value.page(pages < 1 ? 0 : index + 1, pages);
 }
 const sortButton =
   'inline-flex items-center gap-1 rounded-md px-2 py-1 text-left font-medium hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring';
@@ -169,7 +184,7 @@ const sortButton =
                 v-if="header.column.getCanSort()"
                 type="button"
                 :class="sortButton"
-                :aria-label="'Sort ' + headerLabel(header.column.columnDef.header)"
+                :aria-label="sortLabel(header)"
                 @click="header.column.toggleSorting()"
               >
                 <DataTableContent
@@ -195,31 +210,31 @@ const sortButton =
         </TableRow>
         <TableRow v-if="bodyRows().length === 0">
           <TableCell :colspan="columnCount()" class="h-24 text-center text-muted-foreground">
-            No results.
+            {{ text.noResults }}
           </TableCell>
         </TableRow>
       </TableBody>
     </Table>
-    <nav aria-label="Pagination" class="flex flex-wrap items-center justify-between gap-3 px-1">
+    <nav :aria-label="text.pagination" class="flex flex-wrap items-center justify-between gap-3 px-1">
       <p role="status" class="text-sm text-muted-foreground">{{ pageLabel() }}</p>
       <div class="flex items-center gap-2">
         <Button
           variant="outline"
           size="sm"
-          aria-label="Previous page"
+          :aria-label="text.previousPage"
           :disabled="!table.getCanPreviousPage()"
           @click="table.previousPage()"
         >
-          Previous
+          {{ text.previous }}
         </Button>
         <Button
           variant="outline"
           size="sm"
-          aria-label="Next page"
+          :aria-label="text.nextPage"
           :disabled="!table.getCanNextPage()"
           @click="table.nextPage()"
         >
-          Next
+          {{ text.next }}
         </Button>
       </div>
     </nav>

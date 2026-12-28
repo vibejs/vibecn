@@ -24,6 +24,7 @@ const {
   showClear?: boolean;
 }>();
 defineSlots<{ default?: (props: {}) => unknown }>();
+const emit = defineEmits<{ input: [event: Event]; keydown: [event: KeyboardEvent] }>();
 const combobox = injectOverlay<{
   list: string;
   model: Ref<string>;
@@ -37,11 +38,13 @@ const combobox = injectOverlay<{
   select: (value: string) => void;
 }>('Combobox');
 
-function onInput(): void {
+function onInput(event: Event): void {
+  emit('input', event);
   combobox.filtering.value = true;
   combobox.open.value = true;
 }
 function onKeydown(event: KeyboardEvent): void {
+  emit('keydown', event);
   if (event.key === 'Escape') {
     combobox.open.value = false;
     return;

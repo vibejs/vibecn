@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@usevibejs/ui/testing';
 import { describe, expect, it, vi } from 'vitest';
+import ChatView from '../site/src/home/ChatView.vibe';
 import Chat from './Chat.vibe';
 
 // jsdom does not lay out; the viewport's scroll metrics are set by hand.
@@ -64,4 +65,19 @@ describe('chat components', () => {
     await flushPromises();
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
   });
+});
+
+it('keeps the message of the homepage chat while the answer streams in', async () => {
+  vi.useFakeTimers();
+  let now = 1000;
+  vi.spyOn(Date, 'now').mockImplementation(() => now++);
+  const wrapper = mount(ChatView);
+  await wrapper.get('textarea').setValue('A new idea');
+  await wrapper.get('textarea').trigger('keydown', { key: 'Enter' });
+  vi.advanceTimersByTime(1000);
+  await flushPromises();
+  expect(wrapper.text()).toContain('A new idea');
+  wrapper.unmount();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
 });

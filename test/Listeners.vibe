@@ -1,0 +1,29 @@
+<script setup lang="ts">
+import Combobox from '../site/src/components/ui/Combobox.vibe';
+import ComboboxContent from '../site/src/components/ui/ComboboxContent.vibe';
+import ComboboxInput from '../site/src/components/ui/ComboboxInput.vibe';
+import ComboboxItem from '../site/src/components/ui/ComboboxItem.vibe';
+import MessageScroller from '../site/src/components/ui/MessageScroller.vibe';
+import MessageScrollerButton from '../site/src/components/ui/MessageScrollerButton.vibe';
+import MessageScrollerViewport from '../site/src/components/ui/MessageScrollerViewport.vibe';
+import ToggleGroup from '../site/src/components/ui/ToggleGroup.vibe';
+import ToggleGroupItem from '../site/src/components/ui/ToggleGroupItem.vibe';
+
+const { log } = defineProps<{ log: (name: string, value?: unknown) => void }>();
+</script>
+
+<template>
+  <div>
+    <Combobox>
+      <ComboboxInput aria-label="Fruit" @input="log('input', ($event.target as HTMLInputElement).value)" @keydown="log('keydown', $event.key)" />
+      <ComboboxContent><ComboboxItem value="apple">Apple</ComboboxItem></ComboboxContent>
+    </Combobox>
+    <MessageScroller>
+      <MessageScrollerViewport />
+      <MessageScrollerButton @click="log('click', $event.type)" />
+    </MessageScroller>
+    <ToggleGroup aria-label="Style">
+      <ToggleGroupItem value="bold" @update:pressed="log('pressed', $event)">Bold</ToggleGroupItem>
+    </ToggleGroup>
+  </div>
+</template>

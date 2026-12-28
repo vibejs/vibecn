@@ -1,6 +1,8 @@
 import { flushPromises, mount } from '@usevibejs/ui/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Menus from './Menus.vibe';
+import RemoteCombobox from './RemoteCombobox.vibe';
+import Translated from './Translated.vibe';
 
 type Wrapper = ReturnType<typeof mount>;
 const state = (wrapper: Wrapper): Record<string, unknown> =>
@@ -256,6 +258,67 @@ describe('Combobox', () => {
     await wrapper.get('[data-slot="combobox-clear"]').trigger('click');
     expect(state(wrapper).framework).toBe('');
   });
+
+  it('closes when the focus leaves it, not when it moves inside', async () => {
+    await setup();
+    const input = wrapper.get('[data-slot="combobox-input"]').element as HTMLElement;
+    const content = wrapper.get('[data-slot="combobox-content"]').element;
+    input.focus();
+    await key(input, 'ArrowDown');
+    (wrapper.get('[data-slot="combobox-trigger"]').element as HTMLElement).focus();
+    await flushPromises();
+    expect(shown(content)).toBe(true);
+    (wrapper.get('#outside').element as HTMLElement).focus();
+    await flushPromises();
+    expect(shown(content)).toBe(false);
+  });
+});
+
+describe('Combobox with a remote search', () => {
+  const find = async (text: string): Promise<{ id: string; name: string }[]> =>
+    ({ jose: [{ id: '7', name: 'José' }], ada: [{ id: '8', name: 'Ada' }] })[text] ?? [];
+
+  it('shows every result, activates the first one and keeps the label of the selected one', async () => {
+    wrapper = mount(RemoteCombobox, { props: { find }, attachTo: document.body });
+    const input = wrapper.get('input[role="combobox"]');
+    const activeItem = () => wrapper.get(`#${input.attributes('aria-activedescendant')}`);
+    await input.setValue('ada');
+    await flushPromises();
+    expect(activeItem().text()).toBe('Ada');
+    await input.setValue('jose');
+    await flushPromises();
+    expect(activeItem().text()).toBe('José');
+    expect((activeItem().element as HTMLElement).hidden).toBe(false);
+    await key(input.element, 'Enter');
+    // The label is the new search, which finds nothing here, so the selected item is gone.
+    expect(wrapper.find('[data-slot="combobox-item"]').exists()).toBe(false);
+    expect(state(wrapper)).toEqual({ user: '7', search: 'José' });
+  });
+  it('leaves the text alone when the selected item loads while the user types', async () => {
+    wrapper = mount(RemoteCombobox, { props: { find, user: '7' }, attachTo: document.body });
+    const input = wrapper.get('input[role="combobox"]');
+    await input.setValue('jose');
+    await flushPromises();
+    expect((input.element as HTMLInputElement).value).toBe('jose');
+    await key(input.element, 'Escape');
+    expect((input.element as HTMLInputElement).value).toBe('José');
+  });
+});
+
+describe('translated items', () => {
+  it('shows and searches the text of the new language', async () => {
+    wrapper = mount(Translated, { props: { apple: 'Apple' }, attachTo: document.body });
+    await flushPromises();
+    const command = wrapper.get('[data-slot="command-item"]').element as HTMLElement;
+    expect(wrapper.get('[data-slot="select-value"]').text()).toBe('Apple');
+    expect(command.hidden).toBe(true);
+    await wrapper.setProps({ apple: 'Elma' });
+    await flushPromises();
+    expect(wrapper.get('[data-slot="select-value"]').text()).toBe('Elma');
+    const input = wrapper.get('[data-slot="combobox-input"]').element as HTMLInputElement;
+    expect(input.value).toBe('Elma');
+    expect(command.hidden).toBe(false);
+  });
 });
 
 describe('Command', () => {
@@ -303,6 +366,12 @@ describe('Command', () => {
 });
 
 describe('NavigationMenu', () => {
+  it('follows a changed value of an item', async () => {
+    await setup();
+    await wrapper.get('#rename').trigger('click');
+    await wrapper.get('#nav-one').trigger('click');
+    expect(state(wrapper).nav).toBe('renamed');
+  });
   it('opens on click, hover and ArrowDown and closes on Escape or outside focus', async () => {
     vi.useFakeTimers();
     await setup();
