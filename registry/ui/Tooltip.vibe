@@ -2,9 +2,10 @@
 <script setup lang="ts">
 import { provideOverlay, useDelayedOpen } from '__VIBECN_LIB__/overlay.ts';
 
-const { delayDuration = 0, closeDelay = 0 } = defineProps<{
+const { delayDuration = 0, closeDelay = 100 } = defineProps<{
   /** Milliseconds before the tooltip opens on hover. Focus opens it at once. */
   delayDuration?: number;
+  /** Milliseconds before the tooltip closes, so the pointer can move onto it. */
   closeDelay?: number;
 }>();
 const open = defineModel<boolean>('open', { default: () => false });
