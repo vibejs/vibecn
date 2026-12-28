@@ -75,7 +75,7 @@ This creates three files and changes nothing else:
 
 | File             | Purpose                                                                  |
 | ---------------- | ------------------------------------------------------------------------ |
-| `vibecn.json`    | Where components, utilities and the theme are written.                   |
+| `vibecn.json`    | Where files are written, and the version of each installed file.         |
 | `src/vibecn.css` | The theme: design tokens as CSS variables, light and dark.               |
 | `vibecn.LICENSE` | The MIT notices of vibecn and shadcn/ui. Keep it with the copied source. |
 

@@ -29,7 +29,12 @@ vibecn add button card
 vibecn add --all
 ```
 
-Dependencies between components are resolved automatically. A file that already exists with identical content is skipped. A file with different content stops the installation so your changes are never lost; review it, then pass `--overwrite` to replace it.
+Dependencies between components are resolved automatically. A file that already exists with identical content is skipped. Your changes are never lost:
+
+- A component that you name and that has different content stops the installation. Review it, then pass `--overwrite` to replace it.
+- A dependency that has different content is kept, also with `--overwrite`. The command names the file, says whether you changed it or whether it is the code of another vibecn version, and prints the command that replaces it.
+
+`add` stops when the application has a version of `@usevibejs/ui` that the components are not written for.
 
 ## list
 
@@ -45,7 +50,7 @@ vibecn list
 | ------------------- | ------------------------------------------------------------------ |
 | `--cwd <directory>` | The application root. Defaults to the current directory.           |
 | `--dry-run`         | Checks for conflicts and prints the plan without writing anything. |
-| `--overwrite`       | Replaces files whose content differs.                              |
+| `--overwrite`       | Replaces files whose content differs. See [add](#add).             |
 | `--json`            | Prints one JSON result, for scripts and tools.                     |
 | `--help`            | Shows the usage.                                                   |
 | `--version`         | Shows the version.                                                 |
@@ -66,8 +71,14 @@ vibecn list
     "components": "src/components/ui",
     "lib": "src/lib",
     "styles": "src/vibecn.css"
+  },
+  "installed": {
+    "src/lib/utils.ts": "0.4.0+sha256.d6cf1d2c…",
+    "src/components/ui/Button.vibe": "0.4.0+sha256.1b0c5a9e…"
   }
 }
 ```
+
+`add` writes `installed`: the vibecn version and the digest of each file. Commit it with the components, because it is how the CLI tells your changes from the code of another version.
 
 Edit the paths to place files elsewhere. They must stay inside your application. If you move the stylesheet, move the generated file too.
