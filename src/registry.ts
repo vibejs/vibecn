@@ -215,6 +215,14 @@ export const registry: readonly RegistryItem[] = [
     ],
     ['label', 'separator'],
   ),
+  {
+    name: 'form',
+    title: 'Form',
+    description: 'Connects VibeForm fields to their label, description and errors.',
+    files: ['lib/form.ts', 'ui/FormField.vibe', 'ui/FormErrorSummary.vibe'],
+    registryDependencies: ['utils', 'field'],
+    dependencies: ['@usevibejs/form'],
+  },
   component(
     'input-group',
     'Input Group',

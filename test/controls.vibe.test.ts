@@ -173,7 +173,8 @@ describe('every component', () => {
     }
   }
   const standalone = Object.entries(components).filter(
-    ([path]) => !contextual.has(path) && !path.endsWith('/FieldError.vibe'),
+    ([path]) =>
+      !contextual.has(path) && !/\/(FieldError|FormErrorSummary|FormField)\.vibe$/.test(path),
   );
   it.each(standalone)('%s renders a slotted element and merges classes', (_, module) => {
     const wrapper = mount(module.default, { props: { class: 'custom-class' } });

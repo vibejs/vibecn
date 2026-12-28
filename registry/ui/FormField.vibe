@@ -1,0 +1,39 @@
+<!-- Adapted from shadcn/ui under MIT. See vibecn.LICENSE. -->
+<script setup lang="ts">
+import type { ClassValue } from '@usevibejs/ui';
+import type { ControlProps } from '@usevibejs/form';
+import { useFormControl, type FormControlField } from '__VIBECN_LIB__/form.ts';
+import Field from './Field.vibe';
+import FieldDescription from './FieldDescription.vibe';
+import FieldError from './FieldError.vibe';
+import FieldLabel from './FieldLabel.vibe';
+
+defineOptions({ inheritAttrs: false });
+
+const { class: className, field, label, description, required } = defineProps<{
+  class?: ClassValue;
+  /** The result of `useField()`. */
+  field: FormControlField;
+  label: string;
+  description?: string;
+  /** Marks the field as required. A validator of the form has to check the value. */
+  required?: boolean;
+}>();
+defineSlots<{
+  /** Bind `control` to the control: it links the label, the description and the errors. */
+  default?: (props: { control: ControlProps }) => unknown;
+}>();
+const { ids, inputProps, errors } = useFormControl(
+  () => field,
+  () => ({ required, described: !!description }),
+);
+</script>
+
+<template>
+  <Field :data-invalid="field.invalid || undefined" v-bind="$attrs" :class="className">
+    <FieldLabel :for="ids.input">{{ label }}<span v-if="required" aria-hidden="true" class="text-destructive">*</span></FieldLabel>
+    <slot :control="inputProps" />
+    <FieldDescription v-if="description" :id="ids.description">{{ description }}</FieldDescription>
+    <FieldError :id="ids.error" :errors="errors" />
+  </Field>
+</template>
