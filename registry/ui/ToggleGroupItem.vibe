@@ -13,6 +13,7 @@ const { class: className, value, disabled = false } = defineProps<{
   disabled?: boolean;
 }>();
 defineSlots<{ default?: (props: {}) => unknown }>();
+const emit = defineEmits<{ 'update:pressed': [pressed: boolean] }>();
 const group = inject<{
   variant: Ref<'default' | 'outline'>;
   size: Ref<'default' | 'sm' | 'lg'>;
@@ -21,6 +22,10 @@ const group = inject<{
   isPressed: (value: string) => boolean;
   toggle: (value: string) => void;
 }>(Symbol.for('vibecn.toggle-group'))!;
+function onPressed(pressed: boolean): void {
+  emit('update:pressed', pressed);
+  group.toggle(value);
+}
 </script>
 
 <template>
@@ -33,6 +38,6 @@ const group = inject<{
     :pressed="group.isPressed(value)"
     v-bind="$attrs"
     :class="cn('w-auto min-w-0 shrink-0 px-3 focus:z-10 focus-visible:z-10 data-[spacing=0]:rounded-none data-[spacing=0]:shadow-none data-[spacing=0]:first:rounded-l-md data-[spacing=0]:last:rounded-r-md data-[spacing=0]:data-[variant=outline]:border-l-0 data-[spacing=0]:data-[variant=outline]:first:border-l', className)"
-    @update:pressed="group.toggle(value)"
+    @update:pressed="onPressed"
   ><slot /></Toggle>
 </template>
