@@ -1,18 +1,24 @@
 <!-- Adapted from shadcn/ui under MIT. See vibecn.LICENSE. -->
 <script setup lang="ts">
-import { nextTick, reactive, ref, useId, watch } from '@usevibejs/ui';
+import { computed, nextTick, reactive, ref, useId, watch } from '@usevibejs/ui';
 import { useActiveDescendant } from '__VIBECN_LIB__/collection.ts';
 import { provideOverlay } from '__VIBECN_LIB__/overlay.ts';
 
-const { name } = defineProps<{ name?: string }>();
+const { name, filter = true } = defineProps<{
+  name?: string;
+  /** Hides the items that do not contain the text in the input. Turn it off for a remote search. */
+  filter?: boolean;
+}>();
 /** The selected item's value. */
 const model = defineModel<string>({ default: () => '' });
 const open = defineModel<boolean>('open', { default: () => false });
+/** The text in the input. */
+const search = defineModel<string>('search', { default: () => '' });
 defineSlots<{ default?: (props: {}) => unknown }>();
 const labels = reactive(new Map<string, string>());
-const search = ref('');
 // Typing filters the items; otherwise the input shows the selected label and every item.
-const filtering = ref(false);
+const typing = ref(false);
+const filtering = computed({ get: () => filter && typing.value, set: (value) => (typing.value = value) });
 // The list's id: the active-descendant helper queries it before the context exists.
 const list = `${useId()}-list`;
 const context = provideOverlay('Combobox', open, {
@@ -28,11 +34,16 @@ const context = provideOverlay('Combobox', open, {
   },
 });
 const showSelected = (): void => {
-  filtering.value = false;
+  typing.value = false;
   search.value = labels.get(model.value) ?? '';
 };
 watch(model, showSelected);
-watch(() => labels.get(model.value), showSelected);
+watch(
+  () => labels.get(model.value),
+  () => {
+    if (!typing.value) showSelected();
+  },
+);
 watch(open, (value) => {
   if (!value) showSelected();
 });

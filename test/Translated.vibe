@@ -1,0 +1,34 @@
+<script setup lang="ts">
+import Combobox from '../site/src/components/ui/Combobox.vibe';
+import ComboboxContent from '../site/src/components/ui/ComboboxContent.vibe';
+import ComboboxInput from '../site/src/components/ui/ComboboxInput.vibe';
+import ComboboxItem from '../site/src/components/ui/ComboboxItem.vibe';
+import Command from '../site/src/components/ui/Command.vibe';
+import CommandInput from '../site/src/components/ui/CommandInput.vibe';
+import CommandItem from '../site/src/components/ui/CommandItem.vibe';
+import CommandList from '../site/src/components/ui/CommandList.vibe';
+import Select from '../site/src/components/ui/Select.vibe';
+import SelectContent from '../site/src/components/ui/SelectContent.vibe';
+import SelectItem from '../site/src/components/ui/SelectItem.vibe';
+import SelectTrigger from '../site/src/components/ui/SelectTrigger.vibe';
+import SelectValue from '../site/src/components/ui/SelectValue.vibe';
+
+const { apple } = defineProps<{ apple: string }>();
+</script>
+
+<template>
+  <div>
+    <Select model-value="apple">
+      <SelectTrigger aria-label="Fruit"><SelectValue /></SelectTrigger>
+      <SelectContent><SelectItem value="apple">{{ apple }}</SelectItem></SelectContent>
+    </Select>
+    <Combobox model-value="apple">
+      <ComboboxInput aria-label="Fruit" />
+      <ComboboxContent><ComboboxItem value="apple">{{ apple }}</ComboboxItem></ComboboxContent>
+    </Combobox>
+    <Command search="el">
+      <CommandInput aria-label="Fruit" />
+      <CommandList><CommandItem>{{ apple }}</CommandItem></CommandList>
+    </Command>
+  </div>
+</template>

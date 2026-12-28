@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, useId, useTemplateRef } from '@usevibejs/ui';
 import type { ClassValue, Ref } from '@usevibejs/ui';
+import { useText } from '__VIBECN_LIB__/collection.ts';
 import { injectOverlay } from '__VIBECN_LIB__/overlay.ts';
 import { cn } from '__VIBECN_UTILS__';
 
@@ -28,8 +29,15 @@ const combobox = injectOverlay<{
 const id = useId();
 const item = useTemplateRef<HTMLElement>('item');
 const label = useTemplateRef<HTMLElement>('label');
-onMounted(() => combobox.labels.set(value, label.value!.textContent!.trim()));
-onUnmounted(() => combobox.labels.delete(value));
+// The label stays after the item is gone: a search can replace the items, also the selected one.
+useText(label, (element) => combobox.labels.set(value, element.textContent.trim()));
+// Results of a remote search arrive while the list is open, and the first one becomes active.
+onMounted(() => {
+  if (combobox.open.value && !combobox.active.value) combobox.reset();
+});
+onUnmounted(() => {
+  if (combobox.active.value === id) combobox.active.value = '';
+});
 const visible = computed(() => {
   const query = combobox.search.value.trim().toLowerCase();
   return !combobox.filtering.value || !query || (combobox.labels.get(value) ?? value).toLowerCase().includes(query);

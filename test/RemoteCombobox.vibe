@@ -1,0 +1,27 @@
+<script setup lang="ts">
+import { ref, watch } from '@usevibejs/ui';
+import Combobox from '../site/src/components/ui/Combobox.vibe';
+import ComboboxContent from '../site/src/components/ui/ComboboxContent.vibe';
+import ComboboxInput from '../site/src/components/ui/ComboboxInput.vibe';
+import ComboboxItem from '../site/src/components/ui/ComboboxItem.vibe';
+
+const { find } = defineProps<{ find: (text: string) => Promise<{ id: string; name: string }[]> }>();
+const user = defineModel<string>('user', { default: () => '' });
+const search = ref('');
+const users = ref<{ id: string; name: string }[]>([]);
+watch(search, async (text) => {
+  users.value = await find(text);
+});
+</script>
+
+<template>
+  <div>
+    <Combobox v-model="user" v-model:search="search" :filter="false">
+      <ComboboxInput aria-label="User" />
+      <ComboboxContent>
+        <ComboboxItem v-for="item in users" :key="item.id" :value="item.id">{{ item.name }}</ComboboxItem>
+      </ComboboxContent>
+    </Combobox>
+    <output>{{ JSON.stringify({ user, search }) }}</output>
+  </div>
+</template>

@@ -1,7 +1,8 @@
 <!-- Adapted from shadcn/ui under MIT. See vibecn.LICENSE. -->
 <script setup lang="ts">
-import { computed, inject, onMounted, ref, useId, useTemplateRef } from '@usevibejs/ui';
+import { computed, inject, ref, useId, useTemplateRef } from '@usevibejs/ui';
 import type { ClassValue, Ref } from '@usevibejs/ui';
+import { useText } from '__VIBECN_LIB__/collection.ts';
 import { cn } from '__VIBECN_UTILS__';
 
 defineOptions({ inheritAttrs: false });
@@ -26,8 +27,8 @@ const id = useId();
 const item = useTemplateRef<HTMLElement>('item');
 const text = ref(value ?? '');
 // The item's text, without its shortcut.
-onMounted(() => {
-  const nodes = [...item.value!.childNodes].filter(
+useText(item, (element) => {
+  const nodes = [...element.childNodes].filter(
     (node) => !(node instanceof Element && node.matches('[data-slot="command-shortcut"]')),
   );
   text.value = value ?? nodes.map((node) => node.textContent).join('').trim();
