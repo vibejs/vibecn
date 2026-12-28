@@ -40,6 +40,7 @@ it('installs from a packed artifact outside the checkout with full license notic
   expect(existsSync(join(pkg, 'node_modules'))).toBe(false);
   writeFileSync(join(root, 'src/components/ui/Button.vibe'), 'user customization');
   expect(() => execute(['add', 'button'])).toThrow('Command failed');
+  expect(execute(['add', 'dialog', '--overwrite'])).toContain('vibecn add button --overwrite');
   expect(readFileSync(join(root, 'src/components/ui/Button.vibe'), 'utf8')).toBe(
     'user customization',
   );

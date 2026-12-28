@@ -1,10 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { applyPlan, planAdd, planInit, type InstallPlan } from './install.ts';
+import { applyPlan, checkCore, planAdd, planInit, version, type InstallPlan } from './install.ts';
 import { isComponent, registry } from './registry.ts';
-
-const { version } = JSON.parse(
-  readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
-) as { version: string };
 
 export const help = `vibecn — shadcn/ui components for vibe.js
 
@@ -17,7 +12,8 @@ Usage:
 Options:
   --cwd <directory>                Application root (default: current directory)
   --dry-run                        Preview without writing
-  --overwrite                      Replace files with different content
+  --overwrite                      Replace files with different content, only of the
+                                   components that you name
   --json                           Print machine-readable output
   --help                           Show help
   --version                        Show version
@@ -81,10 +77,12 @@ export function run(
     } else if (command === 'add') {
       if ((!names.length && !all) || (names.length && all))
         throw new Error('Usage: vibecn add <component...> or vibecn add --all');
+      checkCore(root);
       plan = planAdd(root, all ? registry.map((item) => item.name) : names, overwrite);
     } else throw new Error(`Unknown command "${command}". Run "vibecn --help".`);
     if (!dryRun) applyPlan(plan);
     const files = plan.files.map(({ path, action }) => ({ path, action }));
+    const kept = plan.files.filter((file) => file.action === 'keep');
     const next =
       command === 'init'
         ? [
@@ -96,6 +94,13 @@ export function run(
             'Import components directly from their generated .vibe files.',
             `Required npm dependencies: ${plan.dependencies.join(', ')}.`,
           ];
+    if (kept.length) {
+      const items = [...new Set(kept.map((file) => file.item))].join(' ');
+      next.push(
+        ...kept.map((file) => `Kept ${file.path} ${file.reason}.`),
+        `The added components can need the code of vibecn ${version}. To replace the kept files, run "vibecn add ${items} --overwrite".`,
+      );
+    }
     output(
       json
         ? JSON.stringify({

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { project } from '../test/project.ts';
+import { project, write } from '../test/project.ts';
 import { help, run } from './cli.ts';
 import { isComponent, registry } from './registry.ts';
 
@@ -49,6 +49,33 @@ describe('CLI commands', () => {
     expect(result.files.every((file: { action: string }) => file.action === 'skip')).toBe(true);
     expect(result.dependencies).toEqual(['clsx', 'tailwind-merge']);
     expect(invoke(['add', 'utils'], root).output).toContain('Required npm dependencies');
+  });
+  it('names the dependencies that it keeps and the command that replaces them', () => {
+    const { root } = invoke(['init']);
+    write(root, 'src/components/ui/Button.vibe', 'user source');
+    write(root, 'src/lib/utils.ts', 'user source');
+    const result = JSON.parse(invoke(['add', 'login-form', '--json'], root).output);
+    expect(result.files).toContainEqual({
+      path: 'src/components/ui/Button.vibe',
+      action: 'keep',
+    });
+    expect(result.next.slice(2)).toEqual([
+      'Kept src/lib/utils.ts with different content.',
+      'Kept src/components/ui/Button.vibe with different content.',
+      expect.stringContaining('run "vibecn add utils button --overwrite"'),
+    ]);
+    expect(invoke(['add', 'utils', 'button', '--overwrite'], root).output).not.toContain('Kept');
+    expect(invoke(['add', 'login-form'], root).output).not.toContain('Kept');
+  });
+  it('adds no components for another version of the core', () => {
+    const { root } = invoke(['init']);
+    const core = (version: string): void =>
+      write(root, 'node_modules/@usevibejs/ui/package.json', JSON.stringify({ version }));
+    core('0.99.0');
+    expect(invoke(['add', 'badge'], root).output).toContain('the application has 0.99.0');
+    expect(existsSync(join(root, 'src/components/ui/Badge.vibe'))).toBe(false);
+    core('0.1.9');
+    expect(invoke(['add', 'badge'], root).code).toBe(0);
   });
   it.each(
     [
