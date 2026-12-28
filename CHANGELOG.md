@@ -1,5 +1,50 @@
 # @usevibejs/vibecn
 
+## 0.4.0
+
+### Minor Changes
+
+- ea24601: `DataTable` and `Dropzone` take `labels`, so an app can replace their English texts. The sort button of a column whose header is not a text is named by the id of the column.
+- 0ae9daa: Search on a server with `Combobox`: `v-model:search` is the text in the input, and `:filter="false"` shows every item that the app loads for it. The label of the selected item stays in the input when the items change.
+
+  Select, Combobox and Command follow the text of their items, so they show and search the new text after a change of the language.
+
+- 9d294a8: Add Form, which connects VibeForm fields to `Field`: `FormField` renders the label, the description and the errors of a field and links them to its control, `FormErrorSummary` lists all messages of a form, and `useFormControl()` returns the same ids and attributes for custom layouts.
+- 7b81ae1: `vibecn add` no longer stops when a dependency of a component has different content, and `--overwrite` replaces only the components that you name. A dependency that differs is kept and reported, together with the command that replaces it.
+
+  `vibecn.json` records the version and the digest of each installed file. With them the CLI can say whether you changed a file or whether it is the code of another version.
+
+  `vibecn add` stops when the application has a version of `@usevibejs/ui` that the components are not written for.
+
+  In the programmatic API, `overwrite` moved from the plan to its files, as `conflict`.
+
+- bdfa094: `LoginForm` needs its `submit` callback: without one it accepted a valid email and password and did nothing. Its messages are props now (`emailError`, `passwordError`, `submitError`), so an app can translate them. `add login-form` no longer asks for `@usevibejs/auth`, which the component does not import.
+- 3044a32: Ship the changelog, and mark the package as one that contains `.vibe` files (`"vibejs": { "sfc": true }`). From version 0.2 on, the core compiles and type-checks a component that is imported from `@usevibejs/vibecn/registry/` only with this mark. Components that `vibecn add` copies do not need it.
+- df02ff5: Add data-table, login-form, dropzone and language-switcher registry blocks so apps can install a table shell, a sign-in form, a file drop area and a locale switcher.
+
+### Patch Changes
+
+- 8226587: Call the listeners that an app puts on `ComboboxInput` (`input`, `keydown`), `MessageScrollerButton` (`click`) and `ToggleGroupItem` (`update:pressed`). The listeners of the component used to replace them without a message.
+- d687def: Close the list of a combobox when the keyboard moves the focus out of it. It used to stay open over the page.
+- e2c988c: Do not log an error when a combobox or a command menu is removed in the moment in which it closes, for example by the page that a selected item opens.
+- b46a53c: Name windows by the title that they contain:
+
+  - `Dialog`, `AlertDialog`, `Sheet` and `Drawer` no longer point to a title or description that does not exist, and follow a title with its own `id`.
+  - `PopoverTitle` and `PopoverDescription` name and describe their popover, which had no name.
+  - Tabs whose names have no Latin letters no longer share one id.
+
+  Report mistakes that only showed as missing content, in development: a window that opens without a name, `toast()` without a `<Toaster />`, a value of `Tabs` or `Select` that no tab or item has, and a `DataTable` column whose `accessorKey` no row has.
+
+- b517914: Follow a changed `value` of a `NavigationMenuItem`. It kept the first one.
+- fdd3b08: Point the npm homepage link to the documentation at https://vibecn.dev/docs.
+- 77b367e: Share the space of a `ResizablePanelGroup` equally among the panels without a `defaultSize`. The first of them used to take all of it, and the others were not visible.
+- 91cadc7: Make the documentation header responsive: an icon-only search on phones, a labelled menu
+  button until the full navigation fits, highlighted current links and the main pages at the
+  top of the mobile menu.
+- 6c5dfb9: Move the focus into the list of a `Select` that opens with Enter, Space or a click. It stayed on the trigger, so the arrow keys did nothing.
+- dc98d03: Keep a tooltip open while the pointer is on its content (`closeDelay` is now 100 ms), and close tooltips and hover cards on Escape wherever the focus is, as WCAG 1.4.13 asks. `TooltipTrigger` also calls the pointer and focus listeners that an app puts on it.
+- c748557: Add a "Made for vibe.js" section to the documentation homepage that links to vibejs.org and its tutorial.
+
 ## 0.3.0
 
 ### Minor Changes
