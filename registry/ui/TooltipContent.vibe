@@ -45,5 +45,7 @@ const placed = useFloating(
     v-bind="{ popover: 'manual', ...$attrs }"
     :class="cn('group/tooltip w-fit overflow-visible rounded-md bg-foreground px-3 py-1.5 text-xs text-balance text-background fixed inset-auto m-0 transition-[opacity,scale,translate,overlay,display] transition-discrete duration-150 opacity-0 scale-95 open:opacity-100 open:scale-100 starting:open:opacity-0 starting:open:scale-95 data-[side=bottom]:starting:open:-translate-y-2 data-[side=top]:starting:open:translate-y-2 data-[side=left]:starting:open:translate-x-2 data-[side=right]:starting:open:-translate-x-2 motion-reduce:transition-none', className)"
     @beforetoggle="onToggle"
+    @pointerenter="overlay.show"
+    @pointerleave="overlay.hide"
   ><slot /><span aria-hidden="true" data-slot="tooltip-arrow" class="absolute size-2.5 rotate-45 rounded-[2px] bg-foreground group-data-[side=top]/tooltip:-bottom-1 group-data-[side=top]/tooltip:left-[calc(50%-5px)] group-data-[side=bottom]/tooltip:-top-1 group-data-[side=bottom]/tooltip:left-[calc(50%-5px)] group-data-[side=left]/tooltip:-right-1 group-data-[side=left]/tooltip:top-[calc(50%-5px)] group-data-[side=right]/tooltip:-left-1 group-data-[side=right]/tooltip:top-[calc(50%-5px)]" /></div>
 </template>

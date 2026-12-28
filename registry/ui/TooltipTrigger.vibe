@@ -19,16 +19,34 @@ const {
 }>();
 defineSlots<{ default?: (props: {}) => unknown }>();
 const overlay = injectOverlay<DelayedOpen>('Tooltip');
-// Keyboard focus shows the tooltip at once; a press or Escape hides it without moving focus.
-const onFocus = (event: FocusEvent): void => {
-  if ((event.target as Element).matches(':focus-visible')) overlay.open.value = true;
-};
-const hide = (): void => {
-  overlay.open.value = false;
-};
-const onKeydown = (event: KeyboardEvent): void => {
-  if (event.key === 'Escape') hide();
-};
+const emit = defineEmits<{
+  pointerenter: [event: PointerEvent];
+  pointerleave: [event: PointerEvent];
+  focus: [event: FocusEvent];
+  blur: [event: FocusEvent];
+  pointerdown: [event: PointerEvent];
+}>();
+function onPointerenter(event: PointerEvent): void {
+  emit('pointerenter', event);
+  overlay.show();
+}
+function onPointerleave(event: PointerEvent): void {
+  emit('pointerleave', event);
+  overlay.hide();
+}
+// Keyboard focus shows the tooltip at once; a press hides it without moving focus.
+function onFocus(event: FocusEvent): void {
+  emit('focus', event);
+  if ((event.target as Element).matches(':focus-visible')) overlay.set(true);
+}
+function onBlur(event: FocusEvent): void {
+  emit('blur', event);
+  overlay.set(false);
+}
+function onPointerdown(event: PointerEvent): void {
+  emit('pointerdown', event);
+  overlay.set(false);
+}
 </script>
 
 <template>
@@ -42,11 +60,10 @@ const onKeydown = (event: KeyboardEvent): void => {
     :disabled="disabled"
     v-bind="$attrs"
     :class="className"
-    @pointerenter="overlay.show"
-    @pointerleave="overlay.hide"
+    @pointerenter="onPointerenter"
+    @pointerleave="onPointerleave"
     @focus="onFocus"
-    @blur="hide"
-    @pointerdown="hide"
-    @keydown="onKeydown"
+    @blur="onBlur"
+    @pointerdown="onPointerdown"
   ><slot /></Button>
 </template>
