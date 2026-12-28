@@ -414,6 +414,22 @@ it('rejects a dropzone file and posts an accepted one as FormData', async () => 
   expect(await example.getByText('No FormData', { exact: true }).count()).toBe(1);
 });
 
+it('loads combobox items for the text and selects one with the keyboard', async () => {
+  await page.goto(`${origin}/docs/components/combobox`);
+  const example = page.locator('[data-example="combobox-search"]');
+  const input = example.getByRole('combobox', { name: 'City' });
+  await input.focus();
+  await page.keyboard.type('turkey');
+  await page.waitForFunction(
+    () =>
+      document.querySelectorAll('[data-example="combobox-search"] [role="option"]').length === 2,
+  );
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  expect(await input.inputValue()).toBe('Istanbul');
+  expect(await input.getAttribute('aria-expanded')).toBe('false');
+});
+
 it('switches locale from the language switcher', async () => {
   await page.goto(`${origin}/docs/components/language-switcher`);
   const example = page.locator('[data-example="language-switcher-demo"]');

@@ -1,0 +1,39 @@
+<script setup lang="ts">
+import { ref, useAsync } from '@usevibejs/ui';
+import Combobox from '@/components/ui/Combobox.vibe';
+import ComboboxContent from '@/components/ui/ComboboxContent.vibe';
+import ComboboxEmpty from '@/components/ui/ComboboxEmpty.vibe';
+import ComboboxInput from '@/components/ui/ComboboxInput.vibe';
+import ComboboxItem from '@/components/ui/ComboboxItem.vibe';
+import ComboboxList from '@/components/ui/ComboboxList.vibe';
+
+const cities = [
+  { value: 'ankara', label: 'Ankara', country: 'Turkey' },
+  { value: 'istanbul', label: 'Istanbul', country: 'Turkey' },
+  { value: 'berlin', label: 'Berlin', country: 'Germany' },
+  { value: 'munich', label: 'Munich', country: 'Germany' },
+  { value: 'osaka', label: 'Osaka', country: 'Japan' },
+  { value: 'tokyo', label: 'Tokyo', country: 'Japan' },
+];
+const city = ref('');
+const search = ref('');
+
+// Stands in for a request to your server, which also finds cities by their country.
+const { data: results, error, loading } = useAsync(async () => {
+  const query = search.value.trim().toLowerCase();
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  return cities.filter((item) => `${item.label} ${item.country}`.toLowerCase().includes(query));
+});
+</script>
+
+<template>
+  <Combobox v-model="city" v-model:search="search" :filter="false">
+    <ComboboxInput placeholder="City or country..." aria-label="City" class="w-[220px]" />
+    <ComboboxContent>
+      <ComboboxEmpty>{{ error ? 'The search failed.' : loading ? 'Searching…' : 'No city found.' }}</ComboboxEmpty>
+      <ComboboxList>
+        <ComboboxItem v-for="item in results" :key="item.value" :value="item.value">{{ item.label }}</ComboboxItem>
+      </ComboboxList>
+    </ComboboxContent>
+  </Combobox>
+</template>

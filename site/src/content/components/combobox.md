@@ -40,12 +40,22 @@ const framework = ref('');
 
 Typing opens the list and hides the items whose label does not contain the text. Selecting an item puts its label in the input; when the list closes without a selection, the input shows the selected label again.
 
+## Examples
+
+### Remote search
+
+<Example name="combobox-search" />
+
+`v-model:search` is the text in the input, so an app can load the items that belong to it. Set `:filter="false"` to show every loaded item, also one whose label does not contain the text. The label of a selected item becomes the text and stays in the input when the items change.
+
 ## API Reference
 
 | Component                                                                              | Prop                          | Type      | Default                    |
 | -------------------------------------------------------------------------------------- | ----------------------------- | --------- | -------------------------- |
 | `Combobox`                                                                             | `v-model`                     | `string`  | `''`                       |
 |                                                                                        | `v-model:open`                | `boolean` | `false`                    |
+|                                                                                        | `v-model:search`              | `string`  | `''`                       |
+|                                                                                        | `filter`                      | `boolean` | `true`                     |
 |                                                                                        | `name`                        | `string`  |                            |
 | `ComboboxInput`                                                                        | `placeholder`                 | `string`  |                            |
 |                                                                                        | `showTrigger`                 | `boolean` | `true`                     |

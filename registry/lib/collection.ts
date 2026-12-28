@@ -2,6 +2,7 @@
 import {
   nextTick,
   onMounted,
+  onUnmounted,
   provide,
   ref,
   useId,
@@ -81,6 +82,24 @@ export function createTypeahead(
       label(item).startsWith(search),
     );
   };
+}
+
+/**
+ * Passes the text of `element` to `read` when it is mounted and when it changes, such as after a
+ * change of the language.
+ */
+export function useText(
+  element: Readonly<ShallowRef<HTMLElement | null>>,
+  read: (element: HTMLElement) => void,
+): void {
+  let observer: MutationObserver;
+  onMounted(() => {
+    const target = element.value!;
+    read(target);
+    observer = new MutationObserver(() => read(target));
+    observer.observe(target, { characterData: true, childList: true, subtree: true });
+  });
+  onUnmounted(() => observer.disconnect());
 }
 
 const disabled = ':disabled, [aria-disabled="true"], [data-disabled]';
