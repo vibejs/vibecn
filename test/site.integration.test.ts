@@ -188,6 +188,29 @@ it('searches pages and components from the keyboard', async () => {
   expect(page.url()).toBe(`${origin}/docs/components/tooltip`);
 });
 
+it('names windows that the keyboard opens and returns the focus when they close', async () => {
+  for (const [component, trigger, name] of [
+    ['dialog', 'Edit profile', 'Edit profile'],
+    ['alert-dialog', 'Show dialog', 'Are you absolutely sure?'],
+    ['sheet', 'Open', 'Edit profile'],
+    ['drawer', 'Open Drawer', 'Move Goal'],
+    ['popover', 'Open popover', 'Dimensions'],
+  ]) {
+    await page.goto(`${origin}/docs/components/${component}`);
+    const example = page.locator(`[data-example="${component}-demo"]`);
+    const button = example.getByRole('button', { name: trigger, exact: true });
+    await button.focus();
+    await page.keyboard.press('Enter');
+    const window = page.getByRole(component === 'alert-dialog' ? 'alertdialog' : 'dialog', {
+      name,
+    });
+    await window.waitFor();
+    await page.keyboard.press('Escape');
+    await window.waitFor({ state: 'hidden' });
+    expect(await button.evaluate((element) => element === document.activeElement)).toBe(true);
+  }
+});
+
 it('toggles the dark theme and remembers it', async () => {
   await page.goto(`${origin}/docs`);
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();

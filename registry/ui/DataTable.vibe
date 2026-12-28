@@ -1,6 +1,6 @@
 <!-- Adapted from shadcn/ui under MIT. See vibecn.LICENSE. -->
 <script setup lang="ts">
-import { computed } from '@usevibejs/ui';
+import { computed, watch } from '@usevibejs/ui';
 import type { ClassValue } from '@usevibejs/ui';
 import {
   createPaginatedRowModel,
@@ -12,6 +12,7 @@ import {
   useTable,
 } from '@usevibejs/table';
 import type { TextContent } from '@usevibejs/table';
+import { warn } from '__VIBECN_LIB__/warn.ts';
 import { cn } from '__VIBECN_UTILS__';
 import Button from './Button.vibe';
 import DataTableContent from './DataTableContent.vibe';
@@ -85,6 +86,20 @@ const table = useTable(() => ({
 }));
 
 defineExpose({ table });
+
+watch(
+  [() => columns, () => data.length > 0],
+  ([, filled]) => {
+    if (!filled) return;
+    for (const { columnDef } of table.getAllLeafColumns()) {
+      const { accessorKey } = columnDef as { accessorKey?: string };
+      const [key] = accessorKey?.split('.') ?? [];
+      if (key && !data.some((row) => key in row))
+        warn(`DataTable shows an empty column: no row has the key "${accessorKey}".`);
+    }
+  },
+  { immediate: true, flush: 'post' },
+);
 
 type SortState = false | 'asc' | 'desc';
 type CellTemplate = TextContent | ((context: object) => unknown);

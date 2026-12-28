@@ -54,4 +54,4 @@ Change the width with a class, such as `class="w-[400px] sm:max-w-[540px]"`.
 
 ## Accessibility
 
-A sheet is a modal dialog: focus moves into it and stays there, <kbd>Escape</kbd> and a click outside close it, and focus returns to the trigger.
+A sheet is a modal dialog: focus moves into it and stays there, <kbd>Escape</kbd> and a click outside close it, and focus returns to the trigger. `SheetTitle` and `SheetDescription` name and describe it. Without a title, give `SheetContent` an `aria-label`.

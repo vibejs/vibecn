@@ -1,5 +1,6 @@
 // Toast notifications: call `toast()` anywhere, render them with one <Toaster /> in the app.
-import { ref, type Ref } from '@usevibejs/ui';
+import { nextTick, onMounted, onUnmounted, ref, type Ref } from '@usevibejs/ui';
+import { warn } from './warn.ts';
 
 export type ToastType = 'default' | 'success' | 'info' | 'warning' | 'error' | 'loading';
 
@@ -26,6 +27,13 @@ export interface Toast extends ToastOptions {
 /** The toasts on screen, oldest first. */
 export const toasts: Ref<Toast[]> = ref([]);
 
+let toasters = 0;
+/** Counts the calling Toaster while it is mounted, so that a toast without one is reported. */
+export function useToaster(): void {
+  onMounted(() => toasters++);
+  onUnmounted(() => toasters--);
+}
+
 let count = 0;
 function show(type: ToastType, title: string, options: ToastOptions = {}): string {
   const id = options.id ?? `toast-${++count}`;
@@ -34,6 +42,10 @@ function show(type: ToastType, title: string, options: ToastOptions = {}): strin
   toasts.value = exists
     ? toasts.value.map((item) => (item.id === id ? next : item))
     : [...toasts.value, next];
+  // The Toaster can mount in the same tick.
+  void nextTick(() => {
+    if (!toasters) warn(`The toast "${title}" is not shown: add one <Toaster /> to the app.`);
+  });
   return id;
 }
 

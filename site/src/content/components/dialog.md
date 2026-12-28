@@ -71,4 +71,4 @@ Bind `v-model:open` to open and close the dialog from your code, for example aft
 
 - The browser moves focus into the dialog, keeps it there, closes the dialog on <kbd>Escape</kbd> and returns focus to the trigger.
 - The page behind the dialog is inert and does not scroll.
-- `DialogTitle` and `DialogDescription` name and describe the dialog. Always include a title; hide it with `class="sr-only"` if it should not be visible.
+- `DialogTitle` and `DialogDescription` name and describe the dialog. Always include a title and hide it with `class="sr-only"` if it should not be visible, or give `DialogContent` an `aria-label`. A dialog that opens without a name logs a warning in development.

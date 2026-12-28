@@ -1,6 +1,7 @@
 <!-- Adapted from shadcn/ui under MIT. See vibecn.LICENSE. -->
 <script setup lang="ts">
 import type { ClassValue } from '@usevibejs/ui';
+import { provideOverlayText } from '__VIBECN_LIB__/overlay.ts';
 import { cn } from '__VIBECN_UTILS__';
 
 defineOptions({ inheritAttrs: false });
@@ -9,8 +10,9 @@ const { class: className } = defineProps<{
   class?: ClassValue;
 }>();
 defineSlots<{ default?: (props: {}) => unknown }>();
+const id = provideOverlayText('Popover', 'title');
 </script>
 
 <template>
-  <div data-slot="popover-title" v-bind="$attrs" :class="cn('font-medium', className)"><slot /></div>
+  <div data-slot="popover-title" :id="id" v-bind="$attrs" :class="cn('font-medium', className)"><slot /></div>
 </template>

@@ -1,7 +1,8 @@
 <!-- Adapted from shadcn/ui under MIT. See vibecn.LICENSE. -->
 <script setup lang="ts">
-import { reactive } from '@usevibejs/ui';
+import { reactive, watch } from '@usevibejs/ui';
 import { provideOverlay } from '__VIBECN_LIB__/overlay.ts';
+import { warn } from '__VIBECN_LIB__/warn.ts';
 
 const { name } = defineProps<{
   /** Submits the value with a form under this name. */
@@ -11,7 +12,16 @@ const model = defineModel<string>({ default: () => '' });
 const open = defineModel<boolean>('open', { default: () => false });
 defineSlots<{ default?: (props: {}) => unknown }>();
 // Items report their labels, so the trigger can show the selected one while the list is closed.
-provideOverlay('Select', open, { model, labels: reactive(new Map<string, string>()) });
+const labels = reactive(new Map<string, string>());
+provideOverlay('Select', open, { model, labels });
+watch(
+  [model, () => labels.size],
+  ([value, size]) => {
+    if (value && size && !labels.has(value))
+      warn(`Select shows its placeholder: no item has the value "${value}". The values are ${[...labels.keys()].join(', ')}.`);
+  },
+  { flush: 'post' },
+);
 </script>
 
 <template>
