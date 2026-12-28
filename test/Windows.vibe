@@ -1,0 +1,77 @@
+<script setup lang="ts">
+import AlertDialog from '../site/src/components/ui/AlertDialog.vibe';
+import AlertDialogContent from '../site/src/components/ui/AlertDialogContent.vibe';
+import AlertDialogDescription from '../site/src/components/ui/AlertDialogDescription.vibe';
+import AlertDialogTitle from '../site/src/components/ui/AlertDialogTitle.vibe';
+import AlertDialogTrigger from '../site/src/components/ui/AlertDialogTrigger.vibe';
+import Dialog from '../site/src/components/ui/Dialog.vibe';
+import DialogContent from '../site/src/components/ui/DialogContent.vibe';
+import DialogDescription from '../site/src/components/ui/DialogDescription.vibe';
+import DialogTitle from '../site/src/components/ui/DialogTitle.vibe';
+import DialogTrigger from '../site/src/components/ui/DialogTrigger.vibe';
+import Drawer from '../site/src/components/ui/Drawer.vibe';
+import DrawerContent from '../site/src/components/ui/DrawerContent.vibe';
+import DrawerDescription from '../site/src/components/ui/DrawerDescription.vibe';
+import DrawerTitle from '../site/src/components/ui/DrawerTitle.vibe';
+import DrawerTrigger from '../site/src/components/ui/DrawerTrigger.vibe';
+import Popover from '../site/src/components/ui/Popover.vibe';
+import PopoverContent from '../site/src/components/ui/PopoverContent.vibe';
+import PopoverDescription from '../site/src/components/ui/PopoverDescription.vibe';
+import PopoverTitle from '../site/src/components/ui/PopoverTitle.vibe';
+import PopoverTrigger from '../site/src/components/ui/PopoverTrigger.vibe';
+import Sheet from '../site/src/components/ui/Sheet.vibe';
+import SheetContent from '../site/src/components/ui/SheetContent.vibe';
+import SheetDescription from '../site/src/components/ui/SheetDescription.vibe';
+import SheetTitle from '../site/src/components/ui/SheetTitle.vibe';
+import SheetTrigger from '../site/src/components/ui/SheetTrigger.vibe';
+
+const { step, title, id, description, label } = defineProps<{
+  /** A title that another one can replace. */
+  step?: string;
+  title?: string;
+  id?: string;
+  description?: string;
+  label?: string;
+}>();
+</script>
+
+<template>
+  <div>
+    <Dialog>
+      <DialogTrigger>Open</DialogTrigger>
+      <DialogContent :aria-label="label">
+        <DialogTitle v-if="step">{{ step }}</DialogTitle>
+        <DialogTitle v-if="title" :key="title" v-bind="id ? { id } : {}">{{ title }}</DialogTitle>
+        <DialogDescription v-if="description">{{ description }}</DialogDescription>
+      </DialogContent>
+    </Dialog>
+    <AlertDialog>
+      <AlertDialogTrigger>Open</AlertDialogTrigger>
+      <AlertDialogContent :aria-label="label">
+        <AlertDialogTitle v-if="title" :key="title" v-bind="id ? { id } : {}">{{ title }}</AlertDialogTitle>
+        <AlertDialogDescription v-if="description">{{ description }}</AlertDialogDescription>
+      </AlertDialogContent>
+    </AlertDialog>
+    <Sheet>
+      <SheetTrigger>Open</SheetTrigger>
+      <SheetContent :aria-label="label">
+        <SheetTitle v-if="title" :key="title" v-bind="id ? { id } : {}">{{ title }}</SheetTitle>
+        <SheetDescription v-if="description">{{ description }}</SheetDescription>
+      </SheetContent>
+    </Sheet>
+    <Drawer>
+      <DrawerTrigger>Open</DrawerTrigger>
+      <DrawerContent :aria-label="label">
+        <DrawerTitle v-if="title" :key="title" v-bind="id ? { id } : {}">{{ title }}</DrawerTitle>
+        <DrawerDescription v-if="description">{{ description }}</DrawerDescription>
+      </DrawerContent>
+    </Drawer>
+    <Popover>
+      <PopoverTrigger>Open</PopoverTrigger>
+      <PopoverContent :aria-label="label">
+        <PopoverTitle v-if="title" :key="title" v-bind="id ? { id } : {}">{{ title }}</PopoverTitle>
+        <PopoverDescription v-if="description">{{ description }}</PopoverDescription>
+      </PopoverContent>
+    </Popover>
+  </div>
+</template>

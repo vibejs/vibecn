@@ -15,13 +15,17 @@ description: Displays rich content in a floating panel, triggered by a button.
 <script setup lang="ts">
 import Popover from '@/components/ui/Popover.vibe';
 import PopoverContent from '@/components/ui/PopoverContent.vibe';
+import PopoverTitle from '@/components/ui/PopoverTitle.vibe';
 import PopoverTrigger from '@/components/ui/PopoverTrigger.vibe';
 </script>
 
 <template>
   <Popover>
     <PopoverTrigger variant="outline">Open</PopoverTrigger>
-    <PopoverContent>Place content for the popover here.</PopoverContent>
+    <PopoverContent>
+      <PopoverTitle>Dimensions</PopoverTitle>
+      Place content for the popover here.
+    </PopoverContent>
   </Popover>
 </template>
 ```
@@ -46,3 +50,5 @@ The content flips to the opposite side when there is not enough room and stays i
 ## Accessibility
 
 The popover is non-modal: focus is not trapped, and the rest of the page stays usable. The trigger reports whether the popover is expanded.
+
+`PopoverTitle` and `PopoverDescription` name and describe the popover. Without a title, give `PopoverContent` an `aria-label`; a popover that opens without a name logs a warning in development.

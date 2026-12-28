@@ -1,7 +1,8 @@
 <!-- Adapted from shadcn/ui under MIT. See vibecn.LICENSE. -->
 <script setup lang="ts">
-import { provide, toRef, useId } from '@usevibejs/ui';
+import { onMounted, provide, toRef, useId, watch } from '@usevibejs/ui';
 import type { ClassValue } from '@usevibejs/ui';
+import { warn } from '__VIBECN_LIB__/warn.ts';
 import { cn } from '__VIBECN_UTILS__';
 
 defineOptions({ inheritAttrs: false });
@@ -15,14 +16,25 @@ const { class: className, orientation = 'horizontal', activationMode = 'automati
 const model = defineModel<string>({ default: () => '' });
 defineSlots<{ default?: (props: {}) => unknown }>();
 const id = useId();
+const values: string[] = [];
 
 provide(Symbol.for('vibecn.tabs'), {
   model,
   orientation: toRef(() => orientation),
   automatic: toRef(() => activationMode === 'automatic'),
-  // Values may contain any characters; ids may not.
-  id: (part: 'tab' | 'panel', value: string) => `${id}-${part}-${value.replace(/[^\w-]/g, '_')}`,
+  // Values may contain any characters; ids may not. A tab and its panel share the index of their value.
+  id: (part: 'tab' | 'panel', value: string) => {
+    if (!values.includes(value)) values.push(value);
+    return `${id}-${part}-${values.indexOf(value)}`;
+  },
 });
+
+const check = (): void => {
+  if (values.length && !values.includes(model.value))
+    warn(`Tabs shows no panel: no tab has the value "${model.value}". The values are ${values.join(', ')}.`);
+};
+onMounted(check);
+watch(model, check, { flush: 'post' });
 </script>
 
 <template>

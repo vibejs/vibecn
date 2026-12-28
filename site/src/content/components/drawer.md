@@ -54,4 +54,4 @@ The upstream drawer is built on vaul, with snap points and scaling of the page b
 
 ## Accessibility
 
-The drawer is a modal dialog. Dragging is an addition: <kbd>Escape</kbd>, a click outside and `DrawerClose` also close it.
+The drawer is a modal dialog. Dragging is an addition: <kbd>Escape</kbd>, a click outside and `DrawerClose` also close it. `DrawerTitle` and `DrawerDescription` name and describe it. Without a title, give `DrawerContent` an `aria-label`.

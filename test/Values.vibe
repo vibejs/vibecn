@@ -1,0 +1,27 @@
+<script setup lang="ts">
+import Select from '../site/src/components/ui/Select.vibe';
+import SelectContent from '../site/src/components/ui/SelectContent.vibe';
+import SelectItem from '../site/src/components/ui/SelectItem.vibe';
+import SelectTrigger from '../site/src/components/ui/SelectTrigger.vibe';
+import SelectValue from '../site/src/components/ui/SelectValue.vibe';
+import Tabs from '../site/src/components/ui/Tabs.vibe';
+import TabsContent from '../site/src/components/ui/TabsContent.vibe';
+import TabsList from '../site/src/components/ui/TabsList.vibe';
+import TabsTrigger from '../site/src/components/ui/TabsTrigger.vibe';
+
+const { tab = 'Адрес', fruit = '', fruits = ['apple'] } = defineProps<{ tab?: string; fruit?: string; fruits?: string[] }>();
+const tabs = ['Общие', 'Адрес', 'a b', 'a_b'];
+</script>
+
+<template>
+  <div>
+    <Tabs :model-value="tab">
+      <TabsList><TabsTrigger v-for="name in tabs" :key="name" :value="name">{{ name }}</TabsTrigger></TabsList>
+      <TabsContent v-for="name in tabs" :key="name" :value="name">{{ name }}</TabsContent>
+    </Tabs>
+    <Select :model-value="fruit">
+      <SelectTrigger aria-label="Fruit"><SelectValue /></SelectTrigger>
+      <SelectContent><SelectItem v-for="name in fruits" :key="name" :value="name">{{ name }}</SelectItem></SelectContent>
+    </Select>
+  </div>
+</template>

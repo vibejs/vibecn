@@ -121,11 +121,19 @@ export const registry: readonly RegistryItem[] = [
     ['sheet', 'input', 'separator', 'skeleton'],
   ),
   {
+    name: 'warn',
+    title: 'Development warnings',
+    description: 'Reports mistakes in the use of a component, in development only.',
+    files: ['lib/warn.ts'],
+    registryDependencies: [],
+    dependencies: [],
+  },
+  {
     name: 'toast',
     title: 'Toast store',
     description: 'The toast() function and the list of toasts that Sonner renders.',
     files: ['lib/toast.ts'],
-    registryDependencies: [],
+    registryDependencies: ['warn'],
     dependencies: [],
   },
   {
@@ -142,7 +150,7 @@ export const registry: readonly RegistryItem[] = [
     title: 'Overlay utilities',
     description: 'Shared state, modal and positioning helpers for dialogs, popovers and tooltips.',
     files: ['lib/overlay.ts'],
-    registryDependencies: [],
+    registryDependencies: ['warn'],
     dependencies: [],
   },
   component('accordion', 'Accordion', 'A vertically stacked set of disclosures built on details.', [
@@ -418,7 +426,7 @@ export const registry: readonly RegistryItem[] = [
     'Tabs',
     'A set of layered sections of content, known as tab panels, displayed one at a time.',
     ['Tabs', 'TabsList', 'TabsTrigger', 'TabsContent'],
-    ['collection'],
+    ['collection', 'warn'],
   ),
   component(
     'toggle-group',
@@ -622,7 +630,7 @@ export const registry: readonly RegistryItem[] = [
     'Data Table',
     'A sortable, paged table rendered with @usevibejs/table.',
     ['DataTable', 'DataTableContent'],
-    ['table', 'button'],
+    ['table', 'button', 'warn'],
     ['@usevibejs/table'],
   ),
   component(

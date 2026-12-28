@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import { useTemplateRef } from '@usevibejs/ui';
 import type { ClassValue } from '@usevibejs/ui';
-import { anchorOf, injectOverlay, useFloating, usePopover } from '__VIBECN_LIB__/overlay.ts';
+import { anchorOf, injectOverlay, useFloating, useNameCheck, usePopover } from '__VIBECN_LIB__/overlay.ts';
 import { cn } from '__VIBECN_UTILS__';
 
 defineOptions({ inheritAttrs: false });
@@ -24,6 +24,7 @@ defineSlots<{ default?: (props: {}) => unknown }>();
 const overlay = injectOverlay('Popover');
 const content = useTemplateRef<HTMLElement>('content');
 const onToggle = usePopover(content, overlay.open);
+useNameCheck(content, overlay.open);
 const placed = useFloating(
   () => anchorOf(overlay.id),
   content,
@@ -41,6 +42,8 @@ const placed = useFloating(
     :data-side="placed"
     :data-align="align"
     role="dialog"
+    :aria-labelledby="overlay.title.value"
+    :aria-describedby="overlay.description.value"
     v-bind="{ popover: 'auto', ...$attrs }"
     :class="cn('w-72 rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-hidden fixed inset-auto m-0 transition-[opacity,scale,translate,overlay,display] transition-discrete duration-150 opacity-0 scale-95 open:opacity-100 open:scale-100 starting:open:opacity-0 starting:open:scale-95 data-[side=bottom]:starting:open:-translate-y-2 data-[side=top]:starting:open:translate-y-2 data-[side=left]:starting:open:translate-x-2 data-[side=right]:starting:open:-translate-x-2 motion-reduce:transition-none', className)"
     @beforetoggle="onToggle"
