@@ -117,3 +117,11 @@ import Button from '@/components/ui/Button.vibe';
 ```
 
 The CLI never edits your `package.json`, runs a package manager or changes existing stylesheets. See the [CLI reference](/docs/cli) for every command and option.
+
+## Server rendering
+
+Every component renders on a server with `renderToString()` of `@usevibejs/ui/server`. What only the browser knows appears when it takes over the page:
+
+- Overlays that are open at first, and toasts. `toast()` does nothing on a server; the browser runs the same setup and shows the toast.
+- The text of the chosen option in `Select` and `Combobox`. Until then they show the placeholder.
+- The current month of a `Calendar` that has neither a value nor `defaultMonth`. The clock of the server can be in another month, so the calendar keeps its place and stays invisible.

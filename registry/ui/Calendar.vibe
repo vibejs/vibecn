@@ -26,11 +26,15 @@ const values = defineModel<string[]>('values', { default: () => [] });
 const range = defineModel<{ from?: string; to?: string }>('range', { default: () => ({}) });
 const initial = (): string | undefined => mode === 'multiple' ? values.value[0] : mode === 'range' ? range.value.from : model.value ?? undefined;
 const month = defineModel<string>('month', { default: () => '' });
-if (!month.value) month.value = defaultMonth ?? (initial() ?? dateKey(new Date())).slice(0, 7);
+if (!month.value) month.value = defaultMonth ?? initial()?.slice(0, 7) ?? '';
 const root = useTemplateRef<HTMLElement>('root');
 const id = useId();
-const start = computed(() => parseDate(month.value + '-01') ?? parseDate(dateKey(new Date()).slice(0, 7) + '-01')!);
-const focused = ref(initial() ?? dateKey(new Date()));
+// The clock of a server can show another day than the browser, and hydration needs equal texts. So
+// today is known once mounted; until then a month of five weeks keeps the place, invisible.
+const mounted = ref(false);
+const today = (): string | undefined => mounted.value ? dateKey(new Date()) : undefined;
+const start = computed(() => parseDate(month.value + '-01') ?? parseDate((today() ?? '2025-01').slice(0, 7) + '-01')!);
+const focused = ref(initial() ?? '');
 const weekStart = computed(() => weekStartsOn ?? firstWeekday(locale));
 const format = (options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat => new Intl.DateTimeFormat(locale, { ...options, calendar: 'gregory' });
 const heading = computed(() => format({ month: 'long', year: 'numeric' }).format(start.value));
@@ -110,14 +114,19 @@ function applyAutofocus(): void {
   if (autofocus) focusFrame = requestAnimationFrame(() => { if (autofocus) void focus(); });
 }
 watch(() => autofocus, applyAutofocus, { flush: 'post' });
-onMounted(applyAutofocus);
+onMounted(() => {
+  mounted.value = true;
+  month.value ||= today()!.slice(0, 7);
+  focused.value ||= today()!;
+  applyAutofocus();
+});
 onUnmounted(() => cancelAnimationFrame(focusFrame));
 defineExpose({ focus });
 const dayClass = 'flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 leading-none font-normal data-[range-end=true]:rounded-md data-[range-end=true]:rounded-r-md data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-accent data-[range-middle=true]:text-accent-foreground data-[range-start=true]:rounded-md data-[range-start=true]:rounded-l-md data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground dark:hover:text-accent-foreground [&>span]:text-xs [&>span]:opacity-70 aria-disabled:opacity-50';
 </script>
 
 <template>
-  <div ref="root" data-slot="calendar" v-bind="$attrs" :class="cn('group/calendar w-fit bg-background p-3 [--cell-size:--spacing(8)] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent', className)">
+  <div ref="root" data-slot="calendar" v-bind="$attrs" :class="cn('group/calendar w-fit bg-background p-3 [--cell-size:--spacing(8)] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent', !mounted && !month && 'invisible', className)">
     <div class="relative flex flex-col gap-4">
       <div class="flex w-full items-center justify-between gap-1">
         <Button variant="ghost" size="icon" aria-label="Previous month" :disabled="!canNavigate(-1)" class="size-(--cell-size) p-0 select-none aria-disabled:opacity-50" @click="navigate(-1)">‹</Button>
@@ -129,7 +138,7 @@ const dayClass = 'flex aspect-square size-auto w-full min-w-(--cell-size) flex-c
         <tbody>
           <tr v-for="(week, index) in weeks" :key="index" role="row">
             <td v-for="day in week" :key="day.key" role="gridcell" :aria-selected="selected(day.key)" :aria-disabled="unavailable(day.key) || undefined" class="relative aspect-square p-0 text-center select-none">
-              <Button v-if="showOutsideDays || !day.outside" variant="ghost" size="icon" :data-date="day.key" v-bind="{ autofocus: autofocus && day.key === tabDate }" :tabindex="day.key === tabDate ? 0 : -1" :aria-label="format({ dateStyle: 'full' }).format(day.date)" :aria-current="day.key === dateKey(new Date()) ? 'date' : undefined" :aria-disabled="unavailable(day.key) || undefined" :data-selected-single="mode !== 'range' && selected(day.key)" :data-range-start="mode === 'range' && day.key === range.from" :data-range-end="mode === 'range' && day.key === range.to" :data-range-middle="mode === 'range' && selected(day.key) && day.key !== range.from && day.key !== range.to" :class="cn(dayClass, day.outside && 'text-muted-foreground', day.key === dateKey(new Date()) && !selected(day.key) && 'bg-accent text-accent-foreground')" @focus="focused = day.key" @click="choose(day.key)" @keydown="onKeydown($event, day.date)">{{ new Intl.NumberFormat(locale).format(day.date.getDate()) }}</Button>
+              <Button v-if="showOutsideDays || !day.outside" variant="ghost" size="icon" :data-date="day.key" v-bind="{ autofocus: autofocus && day.key === tabDate }" :tabindex="day.key === tabDate ? 0 : -1" :aria-label="format({ dateStyle: 'full' }).format(day.date)" :aria-current="day.key === today() ? 'date' : undefined" :aria-disabled="unavailable(day.key) || undefined" :data-selected-single="mode !== 'range' && selected(day.key)" :data-range-start="mode === 'range' && day.key === range.from" :data-range-end="mode === 'range' && day.key === range.to" :data-range-middle="mode === 'range' && selected(day.key) && day.key !== range.from && day.key !== range.to" :class="cn(dayClass, day.outside && 'text-muted-foreground', day.key === today() && !selected(day.key) && 'bg-accent text-accent-foreground')" @focus="focused = day.key" @click="choose(day.key)" @keydown="onKeydown($event, day.date)">{{ new Intl.NumberFormat(locale).format(day.date.getDate()) }}</Button>
             </td>
           </tr>
         </tbody>

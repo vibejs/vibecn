@@ -1,31 +1,46 @@
 import { resolve } from 'node:path';
 import { vibe } from '@usevibejs/compiler/vite';
-import { defineConfig } from 'vitest/config';
+import { defineConfig, type ViteUserConfig } from 'vitest/config';
+
+const components: ViteUserConfig = {
+  resolve: { alias: { '@': resolve('site/src') } },
+  plugins: [
+    vibe(),
+    {
+      // Installed components import the copied helpers; test the registry sources instead, so
+      // their coverage counts.
+      name: 'registry-lib',
+      enforce: 'pre',
+      resolveId(source, importer) {
+        if (importer?.includes('/site/src/components/ui/') && source.startsWith('../../lib/'))
+          return resolve('registry/lib', source.slice('../../lib/'.length));
+      },
+    },
+  ],
+};
 
 export default defineConfig({
   test: {
     projects: [
       { test: { name: 'unit', environment: 'node', include: ['src/**/*.test.ts'] } },
       {
-        resolve: { alias: { '@': resolve('site/src') } },
-        plugins: [
-          vibe(),
-          {
-            // Installed components import the copied helpers; test the registry sources instead, so
-            // their coverage counts.
-            name: 'registry-lib',
-            enforce: 'pre',
-            resolveId(source, importer) {
-              if (importer?.includes('/site/src/components/ui/') && source.startsWith('../../lib/'))
-                return resolve('registry/lib', source.slice('../../lib/'.length));
-            },
-          },
-        ],
+        ...components,
+        test: {
+          name: 'server',
+          environment: 'node',
+          include: ['test/server.vibe.test.ts'],
+          // A warning of the core fails the test.
+          setupFiles: ['@usevibejs/ui/testing'],
+        },
+      },
+      {
+        ...components,
         test: {
           name: 'components',
           environment: 'jsdom',
           include: ['test/*.vibe.test.ts'],
-          setupFiles: ['test/setup.ts'],
+          exclude: ['test/server.vibe.test.ts'],
+          setupFiles: ['@usevibejs/ui/testing', 'test/setup.ts'],
           // Calendar keyboard walks are a few seconds; coverage can push them past the default.
           testTimeout: 15_000,
         },

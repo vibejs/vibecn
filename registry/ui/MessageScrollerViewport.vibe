@@ -29,11 +29,12 @@ function onScroll(): void {
   scroller.stick.value = scroller.atEnd.value;
 }
 // Content that grows, such as a streamed reply, keeps the view at the end while it sticks there.
-const observer = new ResizeObserver(() => {
-  if (scroller.stick.value) element.value!.scrollTop = element.value!.scrollHeight;
-  measure();
-});
+let observer: ResizeObserver;
 onMounted(() => {
+  observer = new ResizeObserver(() => {
+    if (scroller.stick.value) element.value!.scrollTop = element.value!.scrollHeight;
+    measure();
+  });
   scroller.viewport.value = element.value;
   element.value!.scrollTop = element.value!.scrollHeight;
   measure();

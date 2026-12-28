@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, reactive, ref, useTemplateRef, watch } from '@usevibejs/ui';
 import type { ClassValue } from '@usevibejs/ui';
-import { toast, toasts, useToaster, type Toast } from '__VIBECN_LIB__/toast.ts';
+import { toast, useToaster, type Toast } from '__VIBECN_LIB__/toast.ts';
 import { cn } from '__VIBECN_UTILS__';
 
 defineOptions({ inheritAttrs: false });
@@ -25,7 +25,7 @@ const {
   closeButton?: boolean;
 }>();
 
-useToaster();
+const toasts = useToaster();
 const region = useTemplateRef<HTMLElement>('region');
 const hovered = ref(false);
 const expanded = computed(() => expand || hovered.value);
@@ -84,19 +84,22 @@ watch(
       region.value.showPopover();
     }
   },
-  { immediate: true, flush: 'post' },
+  { flush: 'post' },
 );
 
-const observer = new ResizeObserver((entries) => {
-  for (const entry of entries) {
-    const id = (entry.target as HTMLElement).dataset.id!;
-    heights.set(id, (entry.target as HTMLElement).offsetHeight);
-  }
-});
+let observer: ResizeObserver;
 const measure = (element: unknown): void => {
   if (element instanceof Element) observer.observe(element);
 };
-onMounted(() => region.value?.showPopover());
+onMounted(() => {
+  observer = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      const id = (entry.target as HTMLElement).dataset.id!;
+      heights.set(id, (entry.target as HTMLElement).offsetHeight);
+    }
+  });
+  region.value?.showPopover();
+});
 onUnmounted(() => {
   observer.disconnect();
   for (const timer of timers.values()) clearTimeout(timer.handle);

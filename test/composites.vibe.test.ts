@@ -1,8 +1,9 @@
+import { nextTick } from '@usevibejs/ui';
 import { flushPromises, mount } from '@usevibejs/ui/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTypeahead, isRtl, logicalKey, nextItem } from '../registry/lib/collection.ts';
 import { mirror } from '../registry/lib/overlay.ts';
-import { toast, toasts } from '../registry/lib/toast.ts';
+import { toast } from '../registry/lib/toast.ts';
 import Toaster from '../site/src/components/ui/Toaster.vibe';
 import Composites from './Composites.vibe';
 import ResizablePanels from './ResizablePanels.vibe';
@@ -250,61 +251,77 @@ describe('Resizable and ScrollArea', () => {
   });
 });
 
+/** The toasts on screen as `type: title, description`, oldest first. */
+const shown = (toaster: ReturnType<typeof mount>): string[] =>
+  toaster
+    .findAll('li')
+    .map((item) => {
+      const texts = item.findAll('p').map((text) => text.text());
+      return `${item.attributes('data-type')}: ${texts.join(', ')}`;
+    })
+    .reverse();
+
 describe('toast', () => {
-  it('adds, replaces and dismisses toasts', () => {
+  it('adds, replaces and dismisses toasts', async () => {
+    const toaster = mount(Toaster);
     const id = toast('Saved', { description: 'All changes saved' });
-    expect(toasts.value).toEqual([
-      { id, type: 'default', title: 'Saved', description: 'All changes saved' },
-    ]);
+    await flushPromises();
+    expect(shown(toaster)).toEqual(['default: Saved, All changes saved']);
     toast.info('Info');
     toast.success('Done', { id });
     toast.warning('Careful');
     toast.error('Failed');
-    expect(toasts.value.map((item) => item.type)).toEqual(['success', 'info', 'warning', 'error']);
-    expect(toasts.value[0].title).toBe('Done');
+    await flushPromises();
+    expect(shown(toaster)).toEqual([
+      'success: Done',
+      'info: Info',
+      'warning: Careful',
+      'error: Failed',
+    ]);
     toast.dismiss(id);
-    expect(toasts.value).toHaveLength(3);
+    await flushPromises();
+    expect(shown(toaster)).toHaveLength(3);
     toast.dismiss();
-    expect(toasts.value).toEqual([]);
+    await flushPromises();
+    expect(shown(toaster)).toEqual([]);
   });
   it('turns a promise into a loading, then a result toast', async () => {
-    const ok = toast.promise(Promise.resolve(2), {
+    const toaster = mount(Toaster);
+    toast.promise(Promise.resolve(2), {
       loading: 'Saving',
       success: (value) => `Saved ${value}`,
       error: 'Failed',
     });
-    const failed = toast.promise(Promise.reject(new Error('no')), {
+    toast.promise(Promise.reject(new Error('no')), {
       loading: 'Saving',
       success: 'Saved',
       error: (error) => (error as Error).message,
     });
-    const plain = toast.promise(Promise.resolve(1), {
+    toast.promise(Promise.resolve(1), { loading: 'Saving', success: 'Saved', error: 'Failed' });
+    toast.promise(Promise.reject(new Error('no')), {
       loading: 'Saving',
       success: 'Saved',
       error: 'Failed',
     });
-    const plainError = toast.promise(Promise.reject(new Error('no')), {
-      loading: 'Saving',
-      success: 'Saved',
-      error: 'Failed',
-    });
-    expect(toasts.value.map((item) => item.type)).toEqual([
-      'loading',
-      'loading',
-      'loading',
-      'loading',
-    ]);
+    await nextTick();
+    expect(shown(toaster)).toEqual(Array.from({ length: 4 }, () => 'loading: Saving'));
     await flushPromises();
-    expect(toasts.value.find((item) => item.id === plain)?.title).toBe('Saved');
-    expect(toasts.value.find((item) => item.id === plainError)?.title).toBe('Failed');
-    expect(toasts.value.find((item) => item.id === ok)).toMatchObject({
-      type: 'success',
-      title: 'Saved 2',
-    });
-    expect(toasts.value.find((item) => item.id === failed)).toMatchObject({
-      type: 'error',
-      title: 'no',
-    });
+    expect(shown(toaster)).toEqual([
+      'success: Saved 2',
+      'error: no',
+      'success: Saved',
+      'error: Failed',
+    ]);
+  });
+  it('waits for the Toaster and goes with it', async () => {
+    toast('Saved');
+    const first = mount(Toaster);
+    await flushPromises();
+    expect(shown(first)).toEqual(['default: Saved']);
+    first.unmount();
+    const next = mount(Toaster);
+    await flushPromises();
+    expect(shown(next)).toEqual([]);
   });
 });
 
@@ -325,12 +342,12 @@ describe('Toaster', () => {
     await wrapper.get('section').trigger('pointerenter');
     vi.advanceTimersByTime(2000);
     await flushPromises();
-    expect(toasts.value).toHaveLength(3);
+    expect(shown(wrapper)).toHaveLength(3);
     await wrapper.get('section').trigger('focusout', { relatedTarget: wrapper.get('li').element });
     await wrapper.get('section').trigger('pointerleave');
     vi.advanceTimersByTime(1000);
     await flushPromises();
-    expect(toasts.value.map((item) => item.title)).toEqual(['Failed', 'Working']);
+    expect(shown(wrapper)).toEqual(['error: Failed', 'loading: Working']);
     toast('Again', { action: { label: 'Undo', onClick: action } });
     await flushPromises();
     await wrapper.get('li button').trigger('click');
@@ -338,7 +355,7 @@ describe('Toaster', () => {
     await wrapper.get('[aria-label="Close notification"]').trigger('click');
     await flushPromises();
     // The close button of the newest toast comes first.
-    expect(toasts.value.map((item) => item.title)).toEqual(['Failed']);
+    expect(shown(wrapper)).toEqual(['error: Failed']);
     wrapper.unmount();
   });
   it('places toasts at the top and expands them when asked', async () => {

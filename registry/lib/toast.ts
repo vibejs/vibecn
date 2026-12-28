@@ -24,27 +24,44 @@ export interface Toast extends ToastOptions {
   title: string;
 }
 
-/** The toasts on screen, oldest first. */
-export const toasts: Ref<Toast[]> = ref([]);
+/** The toasts of each mounted Toaster. */
+const lists = new Set<Ref<Toast[]>>();
+/** The toasts for the next Toaster that mounts. */
+let waiting: Toast[] = [];
 
-let toasters = 0;
-/** Counts the calling Toaster while it is mounted, so that a toast without one is reported. */
-export function useToaster(): void {
-  onMounted(() => toasters++);
-  onUnmounted(() => toasters--);
+/** Returns the toasts that the calling Toaster shows, oldest first. */
+export function useToaster(): Ref<Toast[]> {
+  const toasts = ref<Toast[]>([]);
+  onMounted(() => {
+    toasts.value = waiting;
+    waiting = [];
+    lists.add(toasts);
+  });
+  onUnmounted(() => lists.delete(toasts));
+  return toasts;
+}
+
+function change(update: (toasts: Toast[]) => Toast[]): void {
+  // All visitors of a server share this module. The browser runs the same setup and shows the toast.
+  if (typeof window !== 'undefined') {
+    if (!lists.size) waiting = update(waiting);
+    for (const list of lists) list.value = update(list.value);
+  }
 }
 
 let count = 0;
 function show(type: ToastType, title: string, options: ToastOptions = {}): string {
   const id = options.id ?? `toast-${++count}`;
   const next: Toast = { ...options, id, type, title };
-  const exists = toasts.value.some((item) => item.id === id);
-  toasts.value = exists
-    ? toasts.value.map((item) => (item.id === id ? next : item))
-    : [...toasts.value, next];
+  change((toasts) =>
+    toasts.some((item) => item.id === id)
+      ? toasts.map((item) => (item.id === id ? next : item))
+      : [...toasts, next],
+  );
   // The Toaster can mount in the same tick.
   void nextTick(() => {
-    if (!toasters) warn(`The toast "${title}" is not shown: add one <Toaster /> to the app.`);
+    if (waiting.includes(next))
+      warn(`The toast "${title}" is not shown: add one <Toaster /> to the app.`);
   });
   return id;
 }
@@ -64,7 +81,7 @@ export const toast = Object.assign(
     loading: (title: string, options?: ToastOptions): string => show('loading', title, options),
     /** Closes one toast, or all of them without an id. */
     dismiss(id?: string): void {
-      toasts.value = id === undefined ? [] : toasts.value.filter((item) => item.id !== id);
+      change((toasts) => (id === undefined ? [] : toasts.filter((item) => item.id !== id)));
     },
     /** Shows a loading toast that turns into a success or error toast when `promise` settles. */
     promise<T>(

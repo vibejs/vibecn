@@ -1,0 +1,14 @@
+<script setup lang="ts">
+import { toast } from '../registry/lib/toast.ts';
+import Toaster from '../site/src/components/ui/Toaster.vibe';
+
+const { name } = defineProps<{ name: string }>();
+toast(`Welcome back, ${name}`);
+</script>
+
+<template>
+  <main>
+    <h1>Home</h1>
+    <Toaster />
+  </main>
+</template>

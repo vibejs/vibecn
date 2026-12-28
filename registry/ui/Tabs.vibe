@@ -16,22 +16,22 @@ const { class: className, orientation = 'horizontal', activationMode = 'automati
 const model = defineModel<string>({ default: () => '' });
 defineSlots<{ default?: (props: {}) => unknown }>();
 const id = useId();
-const values: string[] = [];
+const numbers = new Map<string, number>();
 
 provide(Symbol.for('vibecn.tabs'), {
   model,
   orientation: toRef(() => orientation),
   automatic: toRef(() => activationMode === 'automatic'),
-  // Values may contain any characters; ids may not. A tab and its panel share the index of their value.
+  // Values may contain any characters; ids may not. A tab and its panel share the number of their value.
   id: (part: 'tab' | 'panel', value: string) => {
-    if (!values.includes(value)) values.push(value);
-    return `${id}-${part}-${values.indexOf(value)}`;
+    if (!numbers.has(value)) numbers.set(value, numbers.size);
+    return `${id}-${part}-${numbers.get(value)}`;
   },
 });
 
 const check = (): void => {
-  if (values.length && !values.includes(model.value))
-    warn(`Tabs shows no panel: no tab has the value "${model.value}". The values are ${values.join(', ')}.`);
+  if (numbers.size && !numbers.has(model.value))
+    warn(`Tabs shows no panel: no tab has the value "${model.value}". The values are ${[...numbers.keys()].join(', ')}.`);
 };
 onMounted(check);
 watch(model, check, { flush: 'post' });
