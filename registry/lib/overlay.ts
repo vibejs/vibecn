@@ -207,6 +207,8 @@ export function useFloating(
   placement: () => Placement,
 ): Ref<Side> {
   const side = ref<Side>(placement().side);
+  // A server has no layout to follow, and no window.
+  if (typeof window === 'undefined') return side;
   const update = (): void => {
     const target = anchor();
     const element = floating.value;

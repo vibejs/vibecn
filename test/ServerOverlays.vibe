@@ -1,0 +1,55 @@
+<script setup lang="ts">
+import AlertDialog from '../site/src/components/ui/AlertDialog.vibe';
+import AlertDialogContent from '../site/src/components/ui/AlertDialogContent.vibe';
+import Combobox from '../site/src/components/ui/Combobox.vibe';
+import ComboboxContent from '../site/src/components/ui/ComboboxContent.vibe';
+import ComboboxInput from '../site/src/components/ui/ComboboxInput.vibe';
+import ComboboxItem from '../site/src/components/ui/ComboboxItem.vibe';
+import ComboboxList from '../site/src/components/ui/ComboboxList.vibe';
+import ContextMenu from '../site/src/components/ui/ContextMenu.vibe';
+import ContextMenuContent from '../site/src/components/ui/ContextMenuContent.vibe';
+import ContextMenuItem from '../site/src/components/ui/ContextMenuItem.vibe';
+import ContextMenuTrigger from '../site/src/components/ui/ContextMenuTrigger.vibe';
+import Dialog from '../site/src/components/ui/Dialog.vibe';
+import DialogContent from '../site/src/components/ui/DialogContent.vibe';
+import Drawer from '../site/src/components/ui/Drawer.vibe';
+import DrawerContent from '../site/src/components/ui/DrawerContent.vibe';
+import DropdownMenu from '../site/src/components/ui/DropdownMenu.vibe';
+import DropdownMenuContent from '../site/src/components/ui/DropdownMenuContent.vibe';
+import DropdownMenuItem from '../site/src/components/ui/DropdownMenuItem.vibe';
+import DropdownMenuTrigger from '../site/src/components/ui/DropdownMenuTrigger.vibe';
+import HoverCard from '../site/src/components/ui/HoverCard.vibe';
+import HoverCardContent from '../site/src/components/ui/HoverCardContent.vibe';
+import HoverCardTrigger from '../site/src/components/ui/HoverCardTrigger.vibe';
+import Popover from '../site/src/components/ui/Popover.vibe';
+import PopoverContent from '../site/src/components/ui/PopoverContent.vibe';
+import PopoverTrigger from '../site/src/components/ui/PopoverTrigger.vibe';
+import Select from '../site/src/components/ui/Select.vibe';
+import SelectContent from '../site/src/components/ui/SelectContent.vibe';
+import SelectItem from '../site/src/components/ui/SelectItem.vibe';
+import SelectTrigger from '../site/src/components/ui/SelectTrigger.vibe';
+import SelectValue from '../site/src/components/ui/SelectValue.vibe';
+import Sheet from '../site/src/components/ui/Sheet.vibe';
+import SheetContent from '../site/src/components/ui/SheetContent.vibe';
+import Tooltip from '../site/src/components/ui/Tooltip.vibe';
+import TooltipContent from '../site/src/components/ui/TooltipContent.vibe';
+import TooltipTrigger from '../site/src/components/ui/TooltipTrigger.vibe';
+
+const { open } = defineProps<{ open: boolean }>();
+</script>
+
+<template>
+  <div>
+    <Popover :open><PopoverTrigger>Popover</PopoverTrigger><PopoverContent aria-label="Popover">Popover text</PopoverContent></Popover>
+    <HoverCard :open><HoverCardTrigger>Card</HoverCardTrigger><HoverCardContent>Card text</HoverCardContent></HoverCard>
+    <Tooltip :open><TooltipTrigger>Tooltip</TooltipTrigger><TooltipContent>Tooltip text</TooltipContent></Tooltip>
+    <DropdownMenu :open><DropdownMenuTrigger>Menu</DropdownMenuTrigger><DropdownMenuContent><DropdownMenuItem>Menu item</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
+    <ContextMenu :open><ContextMenuTrigger>Area</ContextMenuTrigger><ContextMenuContent><ContextMenuItem>Context item</ContextMenuItem></ContextMenuContent></ContextMenu>
+    <Select :open><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="a">Select item</SelectItem></SelectContent></Select>
+    <Combobox :open><ComboboxInput /><ComboboxContent><ComboboxList><ComboboxItem value="a">Combobox item</ComboboxItem></ComboboxList></ComboboxContent></Combobox>
+    <Dialog :open><DialogContent aria-label="Dialog">Dialog text</DialogContent></Dialog>
+    <AlertDialog :open><AlertDialogContent aria-label="Alert">Alert text</AlertDialogContent></AlertDialog>
+    <Sheet :open><SheetContent aria-label="Sheet">Sheet text</SheetContent></Sheet>
+    <Drawer :open><DrawerContent aria-label="Drawer">Drawer text</DrawerContent></Drawer>
+  </div>
+</template>
