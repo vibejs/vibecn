@@ -55,8 +55,9 @@ function send(): void {
   if (!text) return;
   draft.value = '';
   const time = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
-  const answer: Entry = { id: Date.now() + 1, from: 'assistant', text: '', time };
-  messages.value = [...messages.value, { id: Date.now(), from: 'me', text, time }, answer];
+  const id = Date.now();
+  const answer: Entry = { id: id + 1, from: 'assistant', text: '', time };
+  messages.value = [...messages.value, { id, from: 'me', text, time }, answer];
   const words = reply.split(' ');
   let index = 0;
   clearInterval(timer);
