@@ -52,6 +52,7 @@ const fruit = ref('');
 const framework = ref('');
 const commands = ref<string[]>([]);
 const nav = ref('');
+const navItem = ref('one');
 const keep = (event: Event): void => event.preventDefault();
 </script>
 
@@ -134,7 +135,7 @@ const keep = (event: Event): void => event.preventDefault();
     </Command>
     <NavigationMenu v-model="nav" :delay-duration="0" :close-delay="0">
       <NavigationMenuList>
-        <NavigationMenuItem value="one">
+        <NavigationMenuItem :value="navItem">
           <NavigationMenuTrigger id="nav-one">One</NavigationMenuTrigger>
           <NavigationMenuContent><NavigationMenuLink href="#a" active>A</NavigationMenuLink></NavigationMenuContent>
         </NavigationMenuItem>
@@ -143,6 +144,7 @@ const keep = (event: Event): void => event.preventDefault();
         </NavigationMenuItem>
       </NavigationMenuList>
     </NavigationMenu>
+    <button id="rename" type="button" @click="navItem = 'renamed'">Rename</button>
     <button id="outside" type="button">Outside</button>
     <output>{{ JSON.stringify({ menu, checked, radio, selected, context, bar, fruit, framework, commands, nav }) }}</output>
   </div>

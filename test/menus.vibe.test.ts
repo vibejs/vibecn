@@ -366,6 +366,12 @@ describe('Command', () => {
 });
 
 describe('NavigationMenu', () => {
+  it('follows a changed value of an item', async () => {
+    await setup();
+    await wrapper.get('#rename').trigger('click');
+    await wrapper.get('#nav-one').trigger('click');
+    expect(state(wrapper).nav).toBe('renamed');
+  });
   it('opens on click, hover and ArrowDown and closes on Escape or outside focus', async () => {
     vi.useFakeTimers();
     await setup();
