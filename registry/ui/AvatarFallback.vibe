@@ -8,7 +8,7 @@ defineOptions({ inheritAttrs: false });
 
 const { class: className } = defineProps<{ class?: ClassValue }>();
 defineSlots<{ default?: (props: {}) => unknown }>();
-const status = inject<Ref<'loading' | 'loaded' | 'error'>>(Symbol.for('vibecn.avatar'))!;
+const status = inject<Ref<'loading' | 'loaded' | 'error'>>(Symbol.for('vibecn.avatar'));
 </script>
 
 <template>

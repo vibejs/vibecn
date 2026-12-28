@@ -14,7 +14,7 @@ const scroller = inject<{
   atEnd: Ref<boolean>;
   stick: Ref<boolean>;
   scrollTo: (direction: 'start' | 'end', behavior?: ScrollBehavior) => void;
-}>(Symbol.for('vibecn.message-scroller'))!;
+}>(Symbol.for('vibecn.message-scroller'));
 const element = useTemplateRef<HTMLElement>('element');
 const threshold = 8;
 

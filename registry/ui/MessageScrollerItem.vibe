@@ -18,7 +18,7 @@ const scroller = inject<{
   atEnd: Ref<boolean>;
   stick: Ref<boolean>;
   scrollTo: (direction: 'start' | 'end', behavior?: ScrollBehavior) => void;
-}>(Symbol.for('vibecn.message-scroller'))!;
+}>(Symbol.for('vibecn.message-scroller'));
 const item = useTemplateRef<HTMLElement>('item');
 onMounted(() => {
   if (!scrollAnchor) return;

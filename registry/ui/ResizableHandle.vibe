@@ -12,7 +12,7 @@ const group = inject<{
   direction: Ref<'horizontal' | 'vertical'>;
   sizes: Map<string, { size: number; min: number; max: number }>;
   resize: (before: string, after: string, delta: number) => void;
-}>(Symbol.for('vibecn.resizable'))!;
+}>(Symbol.for('vibecn.resizable'));
 const handle = useTemplateRef<HTMLElement>('handle');
 // The panels on each side of this handle, found in the document order.
 const sides = (): [string, string] | undefined => {

@@ -7,9 +7,8 @@ import Button from './Button.vibe';
 
 defineOptions({ inheritAttrs: false });
 const { class: className, disabled = false } = defineProps<{ class?: ClassValue; disabled?: boolean }>();
-const sidebar = inject<{ open: Ref<boolean>; openMobile: Ref<boolean>; mobile: Ref<boolean>; id: string; toggle: () => void }>(Symbol.for('vibecn.sidebar'))!;
-const emit = defineEmits<{ click: [event: MouseEvent] }>();
-function onClick(event: MouseEvent): void { emit('click', event); if (!event.defaultPrevented) sidebar.toggle(); }
+const sidebar = inject<{ open: Ref<boolean>; openMobile: Ref<boolean>; mobile: Ref<boolean>; id: string; toggle: () => void }>(Symbol.for('vibecn.sidebar'));
+function onClick(event: MouseEvent): void { if (!event.defaultPrevented) sidebar.toggle(); }
 </script>
 
 <template>

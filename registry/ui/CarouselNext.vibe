@@ -12,9 +12,8 @@ const { class: className, disabled = false, variant = 'outline', size = 'icon' }
   variant?: 'default' | 'secondary' | 'destructive' | 'outline' | 'ghost' | 'link';
   size?: 'default' | 'xs' | 'sm' | 'lg' | 'icon' | 'icon-xs' | 'icon-sm' | 'icon-lg';
 }>();
-const emit = defineEmits<{ click: [event: MouseEvent] }>();
-const carousel = inject<{ orientation: Ref<string>; index: Ref<number>; count: Ref<number>; canPrevious: Ref<boolean>; canNext: Ref<boolean>; go: (index: number) => void }>(Symbol.for('vibecn.carousel'))!;
-function onClick(event: MouseEvent): void { emit('click', event); if (!event.defaultPrevented) carousel.go(carousel.index.value + 1); }
+const carousel = inject<{ orientation: Ref<string>; index: Ref<number>; count: Ref<number>; canPrevious: Ref<boolean>; canNext: Ref<boolean>; go: (index: number) => void }>(Symbol.for('vibecn.carousel'));
+function onClick(event: MouseEvent): void { if (!event.defaultPrevented) carousel.go(carousel.index.value + 1); }
 </script>
 
 <template>

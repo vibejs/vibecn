@@ -22,7 +22,7 @@ const command = inject<{
   active: Ref<string>;
   activate: (option: HTMLElement) => void;
   onKeydown: (event: KeyboardEvent) => boolean;
-}>(Symbol.for('vibecn.command'))!;
+}>(Symbol.for('vibecn.command'));
 const id = useId();
 const item = useTemplateRef<HTMLElement>('item');
 const text = ref(value ?? '');

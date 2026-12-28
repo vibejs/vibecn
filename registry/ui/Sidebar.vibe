@@ -18,7 +18,7 @@ const { class: className, side = 'left', variant = 'sidebar', collapsible = 'off
   label?: string;
 }>();
 defineSlots<{ default?: (props: {}) => unknown }>();
-const sidebar = inject<{ open: Ref<boolean>; openMobile: Ref<boolean>; mobile: Ref<boolean>; id: string }>(Symbol.for('vibecn.sidebar'))!;
+const sidebar = inject<{ open: Ref<boolean>; openMobile: Ref<boolean>; mobile: Ref<boolean>; id: string }>(Symbol.for('vibecn.sidebar'));
 // Provide on the component that renders the forwarded slot, as Sheet itself does.
 provideOverlay('Dialog', sidebar.openMobile);
 </script>

@@ -18,7 +18,7 @@ const group = inject<{
   sizes: Map<string, { size: number }>;
   register: (id: string, size: number | undefined, min: number, max: number) => void;
   unregister: (id: string) => void;
-}>(Symbol.for('vibecn.resizable'))!;
+}>(Symbol.for('vibecn.resizable'));
 const id = useId();
 group.register(id, defaultSize, minSize, maxSize);
 onUnmounted(() => group.unregister(id));

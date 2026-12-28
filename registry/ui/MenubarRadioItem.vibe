@@ -14,7 +14,7 @@ const { class: className, value, disabled = false } = defineProps<{
 }>();
 defineSlots<{ default?: (props: {}) => unknown }>();
 const emit = defineEmits<{ select: [event: Event] }>();
-const group = inject<Ref<string>>(Symbol.for('vibecn.menu-radio-group'))!;
+const group = inject<Ref<string>>(Symbol.for('vibecn.menu-radio-group'));
 const item = useMenuItem(injectMenu(), () => disabled, (event) => {
   group.value = value;
   emit('select', event);

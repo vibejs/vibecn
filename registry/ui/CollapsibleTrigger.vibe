@@ -18,13 +18,7 @@ const {
   disabled?: boolean;
 }>();
 defineSlots<{ default?: (props: {}) => unknown }>();
-// Declared, so a listener from the parent runs before the overlay changes state.
-const emit = defineEmits<{ click: [event: MouseEvent] }>();
 const overlay = injectOverlay('Collapsible');
-function onClick(event: MouseEvent): void {
-  emit('click', event);
-  overlay.open.value = !overlay.open.value;
-}
 </script>
 
 <template>
@@ -38,6 +32,6 @@ function onClick(event: MouseEvent): void {
     :disabled="disabled"
     v-bind="$attrs"
     :class="className"
-    @click="onClick"
+    @click="overlay.open.value = !overlay.open.value"
   ><slot /></Button>
 </template>

@@ -16,7 +16,7 @@ const accordion = inject<{
   name: Ref<string | undefined>;
   isOpen: (value: string) => boolean;
   toggle: (value: string, open: boolean) => void;
-}>(Symbol.for('vibecn.accordion'))!;
+}>(Symbol.for('vibecn.accordion'));
 
 function onToggle(event: Event): void {
   const open = (event.target as HTMLDetailsElement).open;

@@ -7,7 +7,7 @@ import { cn } from '__VIBECN_UTILS__';
 defineOptions({ inheritAttrs: false });
 
 const { class: className, src, alt = '' } = defineProps<{ class?: ClassValue; src?: string; alt?: string }>();
-const status = inject<Ref<'loading' | 'loaded' | 'error'>>(Symbol.for('vibecn.avatar'))!;
+const status = inject<Ref<'loading' | 'loaded' | 'error'>>(Symbol.for('vibecn.avatar'));
 watch(
   () => src,
   (current) => (status.value = current ? 'loading' : 'error'),

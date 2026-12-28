@@ -16,7 +16,7 @@ const group = inject<{
   name: Ref<string>;
   disabled: Ref<boolean>;
   required: Ref<boolean>;
-}>(Symbol.for('vibecn.radio-group'))!;
+}>(Symbol.for('vibecn.radio-group'));
 </script>
 
 <template>

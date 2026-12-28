@@ -10,7 +10,7 @@ defineOptions({ inheritAttrs: false });
 const { class: className, disabled = false } = defineProps<{ class?: ClassValue; disabled?: boolean }>();
 defineSlots<{ default?: (props: {}) => unknown }>();
 const menu = injectMenu();
-const bar = inject<{ active: () => boolean }>(Symbol.for('vibecn.menubar'))!;
+const bar = inject<{ active: () => boolean }>(Symbol.for('vibecn.menubar'));
 
 function onClick(event: MouseEvent): void {
   menu.focusOnOpen.value = event.detail === 0 ? 'first' : 'content';

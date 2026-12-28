@@ -13,8 +13,8 @@ const nav = inject<{
   show: (value: string) => void;
   hide: () => void;
   toggle: (value: string) => void;
-}>(Symbol.for('vibecn.navigation-menu'))!;
-const item = inject<{ value: string; id: string }>(Symbol.for('vibecn.navigation-menu-item'))!;
+}>(Symbol.for('vibecn.navigation-menu'));
+const item = inject<{ value: string; id: string }>(Symbol.for('vibecn.navigation-menu-item'));
 
 async function onKeydown(event: KeyboardEvent): Promise<void> {
   if (event.key !== 'ArrowDown') return;
