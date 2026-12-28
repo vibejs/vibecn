@@ -105,7 +105,6 @@ describe('source installation', () => {
       'tailwind-merge',
       '@usevibejs/table',
       '@usevibejs/form',
-      '@usevibejs/auth',
       '@usevibejs/i18n',
     ]);
     applyPlan(plan);

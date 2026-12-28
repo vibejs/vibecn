@@ -639,7 +639,7 @@ export const registry: readonly RegistryItem[] = [
     'Email and password fields with a submit callback for your auth client.',
     ['LoginForm'],
     ['field', 'input', 'button'],
-    ['@usevibejs/form', '@usevibejs/auth'],
+    ['@usevibejs/form'],
   ),
   component(
     'dropzone',
