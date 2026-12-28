@@ -1,0 +1,46 @@
+<script setup lang="ts">
+import { computed, nextTick, ref, useTemplateRef } from '@usevibejs/ui';
+import { formErrorMessages, useField, useForm } from '@usevibejs/form';
+import Button from '@/components/ui/Button.vibe';
+import FieldGroup from '@/components/ui/FieldGroup.vibe';
+import FormErrorSummary from '@/components/ui/FormErrorSummary.vibe';
+import FormField from '@/components/ui/FormField.vibe';
+import Input from '@/components/ui/Input.vibe';
+
+const summary = useTemplateRef<{ focus: () => void }>('summary');
+const saved = ref('');
+const form = useForm({
+  defaultValues: { password: '', repeat: '' },
+  validators: {
+    onSubmit: ({ value }) =>
+      value.password === value.repeat ? undefined : 'The two passwords are different.',
+  },
+  onSubmit: () => {
+    saved.value = 'Password changed.';
+  },
+  onSubmitInvalid: () => nextTick(() => summary.value?.focus()),
+});
+const password = useField(form, 'password', {
+  validators: {
+    onSubmit: ({ value }) => (value.length >= 12 ? undefined : 'Use at least 12 characters.'),
+  },
+});
+const repeat = useField(form, 'repeat');
+const messages = computed(() => [...password.messages, ...formErrorMessages(form.errors)]);
+</script>
+
+<template>
+  <form class="w-full max-w-sm" novalidate @submit="form.submit">
+    <FieldGroup>
+      <FormErrorSummary ref="summary" :messages="messages" />
+      <FormField :field="password" label="New password" v-slot="{ control }">
+        <Input v-bind="control" v-model="password.value" type="password" autocomplete="new-password" />
+      </FormField>
+      <FormField :field="repeat" label="Repeat the password" v-slot="{ control }">
+        <Input v-bind="control" v-model="repeat.value" type="password" autocomplete="new-password" />
+      </FormField>
+      <Button type="submit" :disabled="form.isSubmitting">Change password</Button>
+      <p role="status" class="text-sm text-muted-foreground">{{ saved }}</p>
+    </FieldGroup>
+  </form>
+</template>

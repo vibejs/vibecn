@@ -1,0 +1,64 @@
+<script setup lang="ts">
+import { nextTick, ref, useTemplateRef } from '@usevibejs/ui';
+import { focusFirstInvalid, useField, useForm } from '@usevibejs/form';
+import Button from '@/components/ui/Button.vibe';
+import Checkbox from '@/components/ui/Checkbox.vibe';
+import Field from '@/components/ui/Field.vibe';
+import FieldGroup from '@/components/ui/FieldGroup.vibe';
+import FieldLabel from '@/components/ui/FieldLabel.vibe';
+import FormField from '@/components/ui/FormField.vibe';
+import Input from '@/components/ui/Input.vibe';
+import Select from '@/components/ui/Select.vibe';
+import SelectContent from '@/components/ui/SelectContent.vibe';
+import SelectItem from '@/components/ui/SelectItem.vibe';
+import SelectTrigger from '@/components/ui/SelectTrigger.vibe';
+import SelectValue from '@/components/ui/SelectValue.vibe';
+import Textarea from '@/components/ui/Textarea.vibe';
+
+const root = useTemplateRef<HTMLFormElement>('root');
+const sent = ref('');
+const form = useForm({
+  defaultValues: { title: '', area: '', details: '', updates: true },
+  onSubmit: ({ value }) => {
+    sent.value = `Sent “${value.title}” to ${value.area}.`;
+  },
+  // Wait until the errors are rendered.
+  onSubmitInvalid: () => nextTick(() => focusFirstInvalid(root.value!)),
+});
+const title = useField(form, 'title', {
+  validators: { onSubmit: ({ value }) => (value.trim() ? undefined : 'Enter a title.') },
+});
+const area = useField(form, 'area', {
+  validators: { onSubmit: ({ value }) => (value ? undefined : 'Choose an area.') },
+});
+const details = useField(form, 'details');
+const updates = useField(form, 'updates');
+</script>
+
+<template>
+  <form ref="root" class="w-full max-w-sm" novalidate @submit="form.submit">
+    <FieldGroup>
+      <FormField :field="title" label="Title" description="One sentence is enough." required v-slot="{ control }">
+        <Input v-bind="control" v-model="title.value" autocomplete="off" @blur="title.handleBlur" />
+      </FormField>
+      <FormField :field="area" label="Area" required v-slot="{ control }">
+        <Select v-model="area.value">
+          <SelectTrigger v-bind="control" class="w-full"><SelectValue placeholder="Choose an area" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="billing">Billing</SelectItem>
+            <SelectItem value="reports">Reports</SelectItem>
+          </SelectContent>
+        </Select>
+      </FormField>
+      <FormField :field="details" label="Details" v-slot="{ control }">
+        <Textarea v-bind="control" v-model="details.value" @blur="details.handleBlur" />
+      </FormField>
+      <Field orientation="horizontal">
+        <Checkbox id="form-demo-updates" v-model="updates.value" />
+        <FieldLabel for="form-demo-updates">Email me about updates</FieldLabel>
+      </Field>
+      <Button type="submit" :disabled="form.isSubmitting">Send</Button>
+      <p role="status" class="text-sm text-muted-foreground">{{ sent }}</p>
+    </FieldGroup>
+  </form>
+</template>
