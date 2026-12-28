@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from '@usevibejs/ui';
+import { computed, ref, trustHtml } from '@usevibejs/ui';
 import CopyButton from './CopyButton.vibe';
 import Toggle from './Toggle.vibe';
 
@@ -53,7 +53,7 @@ const install = computed(() => `${installers[manager.value]} ${dependencies.join
             {{ file.path }}
             <CopyButton :value="file.code" :label="'Copy ' + file.path" />
           </div>
-          <div class="max-h-96 overflow-auto" v-html="file.html" />
+          <div class="max-h-96 overflow-auto" v-html="trustHtml(file.html)" />
         </div>
       </li>
       <li class="relative [counter-increment:step] before:absolute before:-left-[2.3rem] before:grid before:size-7 before:place-items-center before:rounded-full before:border before:border-border before:bg-background before:text-xs before:font-medium before:content-[counter(step)]">

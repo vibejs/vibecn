@@ -74,7 +74,7 @@ describe('CLI commands', () => {
     core('0.99.0');
     expect(invoke(['add', 'badge'], root).output).toContain('the application has 0.99.0');
     expect(existsSync(join(root, 'src/components/ui/Badge.vibe'))).toBe(false);
-    core('0.1.9');
+    core('0.2.9');
     expect(invoke(['add', 'badge'], root).code).toBe(0);
   });
   it.each(

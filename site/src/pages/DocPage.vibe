@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { shallowRef, watch, watchEffect } from '@usevibejs/ui';
+import { shallowRef, trustHtml, watch, watchEffect } from '@usevibejs/ui';
 import { RouterLink, useRouter } from '@usevibejs/ui/router';
 import ComponentPreview from '../site/ComponentPreview.vibe';
 import DocsNav from '../site/DocsNav.vibe';
@@ -72,7 +72,7 @@ const href = (current: string): string => (current === 'docs/introduction' ? '/d
         <p class="mt-3 text-lg text-balance text-muted-foreground">{{ doc.frontmatter.description }}</p>
         <div class="mt-8" @click="onContentClick">
           <template v-for="(block, index) in doc.blocks" :key="page + index">
-            <div v-if="block.type === 'html'" class="prose" v-html="block.html" />
+            <div v-if="block.type === 'html'" class="prose" v-html="trustHtml(block.html)" />
             <ComponentPreview v-else-if="block.type === 'example'" :name="block.name" :html="block.html" :code="block.code" :align="block.align" />
             <InstallationBlock v-else :command="block.command" :dependencies="block.dependencies" :files="block.files" />
           </template>

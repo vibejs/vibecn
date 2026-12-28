@@ -9,7 +9,7 @@ afterEach(() => {
 });
 
 export function project(
-  manifest: unknown = { dependencies: { '@usevibejs/ui': '0.1.0' } },
+  manifest: unknown = { dependencies: { '@usevibejs/ui': '0.2.0' } },
 ): string {
   const root = mkdtempSync(join(tmpdir(), 'vibecn-test-'));
   roots.push(root);

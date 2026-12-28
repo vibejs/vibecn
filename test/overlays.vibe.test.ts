@@ -1,4 +1,4 @@
-import { nextTick } from '@usevibejs/ui';
+import { createApp, nextTick } from '@usevibejs/ui';
 import { mount } from '@usevibejs/ui/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { injectOverlay, place, type Placement } from '../registry/lib/overlay.ts';
@@ -140,7 +140,10 @@ describe('dialogs', () => {
     expect(state(wrapper)).toMatchObject({ alert: false, confirmed: 1 });
   });
   it('requires its root', () => {
-    expect(() => injectOverlay('Dialog')).toThrow('This part must be placed inside Dialog.');
+    const app = createApp(Overlays);
+    expect(() => app.runWithContext(() => injectOverlay('Dialog'))).toThrow(
+      'This part must be placed inside Dialog.',
+    );
   });
 });
 

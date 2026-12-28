@@ -38,7 +38,7 @@ describe('initialization', () => {
     expect(planInit(root).files.every((file) => file.action === 'skip')).toBe(true);
   });
   it('detects a full-stack ui directory and accepts development dependencies', () => {
-    const root = project({ devDependencies: { '@usevibejs/ui': '0.1.0' } });
+    const root = project({ devDependencies: { '@usevibejs/ui': '0.2.0' } });
     mkdirSync(join(root, 'ui'));
     applyPlan(planInit(root));
     expect(readConfig(root).paths.components).toBe('ui/src/components/ui');

@@ -6,7 +6,7 @@ order: 1
 
 ## Requirements
 
-- A vibe.js application using `@usevibejs/ui` and the `@usevibejs/compiler` Vite plugin.
+- A vibe.js 0.2 application using `@usevibejs/ui` and the `@usevibejs/compiler` Vite plugin.
 - [Tailwind CSS v4](https://tailwindcss.com) with its Vite plugin.
 - Node.js `^24.15.0` or `>=26`.
 

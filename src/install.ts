@@ -210,7 +210,7 @@ export function checkCore(cwd: string): void {
     return;
   }
   const range = peerDependencies['@usevibejs/ui'];
-  // A minor release of 0.x can break: ^0.1.0 accepts 0.1.x only.
+  // A minor release of 0.x can break: ^0.2.0 accepts 0.2.x only.
   if (!core.startsWith(range.slice(1, range.lastIndexOf('.') + 1)))
     throw new Error(
       `The components of vibecn ${version} are for @usevibejs/ui ${range}, but the application has ${core}. Update the older of the two.`,
