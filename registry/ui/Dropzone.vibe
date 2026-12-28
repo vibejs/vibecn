@@ -16,6 +16,7 @@ const {
   label = 'Upload files',
   description = 'Drop files here, or choose them.',
   disabled = false,
+  labels = {},
 } = defineProps<{
   class?: ClassValue;
   /** Same limit as vibe.js files({ maxBytes }). Omitted means this component does not cap size. */
@@ -34,7 +35,23 @@ const {
   label?: string;
   description?: string;
   disabled?: boolean;
+  /** Texts that replace the English ones. */
+  labels?: Partial<typeof english>;
 }>();
+
+const files = (count: number): string => `${count} ${count === 1 ? 'file' : 'files'}`;
+const english = {
+  maxFiles: (count: number): string => `Up to ${files(count)}.`,
+  maxBytes: (bytes: number): string => `Up to ${bytes} bytes each.`,
+  types: (types: string): string => `Accepted: ${types}.`,
+  tooMany: (count: number): string => `Choose at most ${files(count)}.`,
+  tooLarge: (name: string, bytes: number): string => `${name} is larger than ${bytes} bytes.`,
+  wrongType: (name: string): string => `${name} is not an accepted type.`,
+  ready: (count: number): string => `${files(count)} ready.`,
+  uploading: 'Uploading…',
+  failed: 'Upload failed.',
+};
+const text = computed(() => ({ ...english, ...labels }));
 
 const formData = defineModel<FormData | null>('formData', { default: () => null });
 const reasons = ref<string[]>([]);
@@ -47,10 +64,9 @@ let depth = 0;
 
 const limits = computed(() => {
   const parts: string[] = [];
-  if (maxFiles !== undefined)
-    parts.push(`Up to ${maxFiles} ${maxFiles === 1 ? 'file' : 'files'}.`);
-  if (maxBytes !== undefined) parts.push(`Up to ${maxBytes} bytes each.`);
-  if (types.length) parts.push(`Accepted: ${types.join(', ')}.`);
+  if (maxFiles !== undefined) parts.push(text.value.maxFiles(maxFiles));
+  if (maxBytes !== undefined) parts.push(text.value.maxBytes(maxBytes));
+  if (types.length) parts.push(text.value.types(types.join(', ')));
   return parts.join(' ');
 });
 const zone =
@@ -69,20 +85,17 @@ function allowed(file: File): boolean {
 
 function review(list: readonly File[]): { accepted: File[]; reasons: string[] } {
   if (maxFiles !== undefined && list.length > maxFiles) {
-    return {
-      accepted: [],
-      reasons: [`Choose at most ${maxFiles} ${maxFiles === 1 ? 'file' : 'files'}.`],
-    };
+    return { accepted: [], reasons: [text.value.tooMany(maxFiles)] };
   }
   const accepted: File[] = [];
   const rejected: string[] = [];
   for (const file of list) {
     if (maxBytes !== undefined && file.size > maxBytes) {
-      rejected.push(`${file.name} is larger than ${maxBytes} bytes.`);
+      rejected.push(text.value.tooLarge(file.name, maxBytes));
       continue;
     }
     if (!allowed(file)) {
-      rejected.push(`${file.name} is not an accepted type.`);
+      rejected.push(text.value.wrongType(file.name));
       continue;
     }
     accepted.push(file);
@@ -107,21 +120,19 @@ async function take(list: readonly File[]): Promise<void> {
     return;
   }
   formData.value = bodyFor(result.accepted);
-  const ready = `${result.accepted.length} ${result.accepted.length === 1 ? 'file' : 'files'} ready.`;
+  const ready = text.value.ready(result.accepted.length);
   if (!upload) {
     status.value = ready;
     return;
   }
   busy.value = true;
-  status.value = 'Uploading…';
+  status.value = text.value.uploading;
   try {
     await upload(result.accepted);
     status.value = ready;
   } catch (error) {
     status.value = '';
-    reasons.value = [
-      error instanceof Error && error.message ? error.message : 'Upload failed.',
-    ];
+    reasons.value = [error instanceof Error && error.message ? error.message : text.value.failed];
   } finally {
     busy.value = false;
   }

@@ -54,7 +54,10 @@ A file matches `types` when any entry matches. An entry is an extension (`.txt`)
 | `label`             | `string`                           | `Upload files`                     |
 | `description`       | `string`                           | `Drop files here, or choose them.` |
 | `disabled`          | `boolean`                          | `false`                            |
+| `labels`            | `object`                           | English                            |
 | `class`             | `ClassValue`                       |                                    |
+
+`labels` replaces the English texts, one by one: `maxFiles(count)`, `maxBytes(bytes)`, `types(types)`, `tooMany(count)`, `tooLarge(name, bytes)`, `wrongType(name)`, `ready(count)`, `uploading` and `failed`.
 
 ## Accessibility
 
